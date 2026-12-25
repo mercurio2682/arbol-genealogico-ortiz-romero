@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Carpeta de Solicitudes — Árbol Genealógico Ortiz Romero</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    body.theme-light {
+      --bg: #f6f5f0;
+      --surface: #ffffff;
+      --surface-alt: #fbfaf7;
+      --secondary: #efece4;
+      --secondary-fg: #2c2825;
+      --border: #ddd8cc;
+      --border-soft: #eae6dc;
+      --fg: #1c1917;
+      --muted: #5c564f;
+      --primary: #8b4513;
+      --primary-fg: #ffffff;
+      --link: #7c3a10;
+      --success: #1b6b3a;
+      --warning: #b45309;
+      --c1: #2563eb;
+      --c2: #7c3aed;
+      --c3: #0f766e;
+      --c4: #c2410c;
+      --shadow: 0 1px 3px rgba(28, 25, 23, 0.06);
+    }
+    body.theme-dark {
+      --bg: #121110;
+      --surface: #1b1917;
+      --surface-alt: #23201d;
+      --secondary: #2b2723;
+      --secondary-fg: #f3efe8;
+      --border: #38332e;
+      --border-soft: #2c2824;
+      --fg: #f5f2eb;
+      --muted: #ada69c;
+      --primary: #d98a4a;
+      --primary-fg: #14110f;
+      --link: #e6a36b;
+      --success: #4ade80;
+      --warning: #fbbf24;
+      --c1: #60a5fa;
+      --c2: #a78bfa;
+      --c3: #2dd4bf;
+      --c4: #fb923c;
+      --shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+    }
+    body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    .container {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 16px 14px 48px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    @media (min-width: 640px) { .container { padding: 24px 24px 56px; } }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      box-shadow: var(--shadow);
+      padding: 18px;
+    }
+    h1 { margin: 0; font-size: 22px; line-height: 1.25; }
+    @media (min-width: 640px) { h1 { font-size: 25px; } }
+    h2 { margin: 0; font-size: 17px; }
+    h3 { margin: 0; font-size: 15px; }
+    p { margin: 6px 0 0; }
+    .muted { color: var(--muted); font-size: 13px; }
+    .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .between { justify-content: space-between; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 7px 12px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--fg);
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .btn:hover { border-color: var(--primary); }
+    .btn-primary {
+      background: var(--primary);
+      color: var(--primary-fg);
+      border-color: var(--primary);
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--secondary);
+      color: var(--secondary-fg);
+      border: 1px solid var(--border);
+    }
+    .alert {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--primary);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 13px;
+    }
+    .alert ul { margin: 6px 0 0; padding-left: 18px; }
+    .alert li { margin-bottom: 4px; }
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin-top: 12px;
+    }
+    @media (min-width: 640px) { .form-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (min-width: 900px) { .form-grid { grid-template-columns: repeat(4, 1fr); } }
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .field input, .field select {
+      width: 100%;
+      font-family: inherit;
+      font-size: 13px;
+      padding: 7px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--fg);
+    }
+    .req-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 16px 16px 20px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      break-inside: avoid;
+    }
+    .req-card.done { opacity: 0.72; }
+    .bar { position: absolute; left: 0; top: 0; bottom: 0; width: 4px; }
+    .kv-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+      margin: 12px 0;
+    }
+    @media (min-width: 640px) { .kv-grid { grid-template-columns: repeat(2, 1fr); } }
+    .kv {
+      background: var(--surface-alt);
+      border: 1px solid var(--border-soft);
+      border-radius: 8px;
+      padding: 8px 10px;
+    }
+    .kv-k { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.03em; }
+    .kv-v { font-size: 13px; font-weight: 600; margin-top: 2px; word-break: break-word; }
+    pre.template {
+      margin: 10px 0 0;
+      padding: 12px;
+      border-radius: 10px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border-soft);
+      white-space: pre-wrap;
+      font-family: inherit;
+      font-size: 13px;
+      line-height: 1.5;
+      color: var(--fg);
+    }
+    .section-title {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 6px;
+    }
+    .check-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      user-select: none;
+    }
+    .check-label input { accent-color: var(--success); width: 15px; height: 15px; }
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--primary);
+      color: var(--primary-fg);
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      z-index: 100;
+    }
+    .toast.show { opacity: 1; }
+    @media print {
+      body, body.theme-dark, body.theme-light {
+        background: #ffffff !important;
+        color: #111111 !important;
+        --bg: #fff; --surface: #fff; --surface-alt: #f8f8f8; --border: #ccc; --border-soft: #ddd; --fg: #111; --muted: #444;
+      }
+      .no-print { display: none !important; }
+      .card, .req-card { box-shadow: none !important; }
+    }
+  </style>
+</head>
+<body class="theme-light">
+  <div class="container">
+
+    <!-- Header -->
+    <header class="card">
+      <div class="row between" style="margin-bottom:10px;">
+        <div class="row">
+          <a href="./index.html" class="btn no-print">← Volver al Árbol Genealógico</a>
+          <span class="badge">Guía de Ventanilla Electrónica y Archivos</span>
+        </div>
+        <div class="row no-print">
+          <button class="btn" id="theme-btn" onclick="toggleTheme()">Modo oscuro</button>
+          <button class="btn btn-primary" onclick="window.print()">Imprimir / Guardar PDF</button>
+        </div>
+      </div>
+      <h1>Carpeta de Solicitudes Documentales — Ortiz Romero</h1>
+      <p class="muted">
+        Todo preparado para que tú o cualquier familiar pidáis las partidas por ventanilla electrónica (gratis) o correo electrónico. Rellena tus datos abajo una sola vez y todas las cartas y textos se personalizarán automáticamente.
+      </p>
+
+      <div class="alert" style="margin-top:14px;">
+        <strong>Tres claves antes de pedir nada:</strong>
+        <ul>
+          <li><strong>En el Registro Civil es 100 % gratuito</strong> en la web oficial <a href="https://sede.mjusticia.gob.es/" target="_blank" rel="noopener noreferrer" style="color:var(--link); font-weight:600;">sede.mjusticia.gob.es</a> (no utilices webs gestoras de pago).</li>
+          <li><strong>Pide SIEMPRE certificado «LITERAL»</strong> (nunca en extracto): solo el literal muestra a los 4 abuelos, edades y pueblos de origen.</li>
+          <li><strong>Sin Cl@ve también se puede:</strong> si un familiar no tiene certificado digital ni Cl@ve, puede usar el enlace «sin Cl@ve» y la partida llega gratis por correo postal.</li>
+        </ul>
+      </div>
+
+      <!-- Auto-fill applicant bar -->
+      <div class="no-print" style="margin-top:14px; padding-top:12px; border-top:1px solid var(--border-soft);">
+        <div style="font-size:13px; font-weight:700;">Personalizar automáticamente todas las cartas con los datos de quien solicita:</div>
+        <div class="form-grid">
+          <div class="field">
+            <label for="f-name">Nombre y apellidos</label>
+            <input id="f-name" type="text" value="José María Ortiz Romero" oninput="renderAll()" />
+          </div>
+          <div class="field">
+            <label for="f-dni">DNI / NIF</label>
+            <input id="f-dni" type="text" placeholder="Ej. 12345678A" oninput="renderAll()" />
+          </div>
+          <div class="field">
+            <label for="f-phone">Teléfono</label>
+            <input id="f-phone" type="text" placeholder="Ej. 600 000 000" oninput="renderAll()" />
+          </div>
+          <div class="field">
+            <label for="f-email">Correo electrónico</label>
+            <input id="f-email" type="email" placeholder="tu@correo.es" oninput="renderAll()" />
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- PHASE 1 -->
+    <div class="section-title">
+      <div>
+        <h2>Fase 1 · Sede Electrónica del Ministerio de Justicia (Registro Civil · Gratis)</h2>
+        <p class="muted">Se hacen en 15 minutos online. Deja «Tomo» y «Página» en blanco o pon «Desconocido»; en «Motivo» pon «Investigación genealógica familiar».</p>
+      </div>
+      <div class="row no-print">
+        <a class="btn btn-primary" href="https://www.mjusticia.gob.es/ciudadania/tramites/solicitud-certificado-nacimiento-clave" target="_blank" rel="noopener noreferrer">Nacimiento (con Cl@ve) ↗</a>
+        <a class="btn" href="https://www.mjusticia.gob.es/ciudadania/tramites/solicitud-certificado-nacimiento-sinclave" target="_blank" rel="noopener noreferrer">Nacimiento (sin Cl@ve) ↗</a>
+        <a class="btn" href="https://www.mjusticia.gob.es/ciudadania/tramites/certificadocertificacion1" target="_blank" rel="noopener noreferrer">Matrimonio ↗</a>
+      </div>
+    </div>
+
+    <div id="phase1-list" style="display:flex; flex-direction:column; gap:14px;"></div>
+
+    <!-- PHASE 2 -->
+    <div class="section-title" style="margin-top:8px;">
+      <div>
+        <h2>Fase 2 · Parroquias y Archivos Locales (Correo electrónico / Teléfono)</h2>
+        <p class="muted">Expedientes municipales, colegiales y partidas parroquiales locales que aportan fechas y pueblos exactos.</p>
+      </div>
+    </div>
+
+    <div id="phase2-list" style="display:flex; flex-direction:column; gap:14px;"></div>
+
+    <!-- PHASE 3 -->
+    <div class="section-title" style="margin-top:8px;">
+      <div>
+        <h2>Fase 3 · Archivos Diocesanos (para remontar a los siglos XVI–XVIII)</h2>
+        <p class="muted">Villaviciosa de Córdoba ya se puede pedir hoy mismo; Albacete y Vic se completan con los datos que lleguen de la Fase 1.</p>
+      </div>
+    </div>
+
+    <div id="phase3-list" style="display:flex; flex-direction:column; gap:14px;"></div>
+
+  </div>
+
+  <div id="toast" class="toast">Copiado al portapapeles</div>
+
+  <script>
+    const PHASE1 = [
+      {
+        id: 'rc-1', color: 'var(--c1)', priority: '1.1 · Prioridad máxima (fecha exacta)',
+        title: 'Nacimiento LITERAL de Dionisio Ortiz Rivas',
+        unlocks: 'Desbloquea a tus tatarabuelos Ortiz y Rivas (Gen. 5) y 4 trastatarabuelos (Gen. 6) en Córdoba.',
+        url: 'https://www.mjusticia.gob.es/ciudadania/tramites/solicitud-certificado-nacimiento-clave',
+        fields: [
+          ['Tipo de certificado', 'LITERAL (Nacimiento)'],
+          ['Registro Civil / Provincia', 'Córdoba / Córdoba'],
+          ['Inscrito', 'Dionisio Ortiz Rivas'],
+          ['Fecha exacta', '16/09/1885'],
+          ['Padres', 'Desconocidos (dejar en blanco)'],
+          ['Parentesco', 'Bisnieto (o nieto si lo pide tu padre)']
+        ],
+        obs: 'Solicito certificación literal íntegra (copia del asiento original completo con mención de padres y abuelos) para investigación genealógica familiar. El inscrito falleció en Córdoba el 29/05/1962 y fue Académico de la Real Academia de Córdoba. No dispongo de tomo ni página.'
+      },
+      {
+        id: 'rc-2', color: 'var(--c4)', priority: '1.2 · Desbloquea Cataluña',
+        title: 'Nacimiento LITERAL de Rosa Tort Pallás',
+        unlocks: 'Revela el pueblo catalán exacto de Olegario Tort Oller y Rosa Pallás Portell y los 4 abuelos catalanes.',
+        url: 'https://www.mjusticia.gob.es/ciudadania/tramites/solicitud-certificado-nacimiento-clave',
+        fields: [
+          ['Tipo de certificado', 'LITERAL (Nacimiento)'],
+          ['Registro Civil / Provincia', 'Córdoba / Córdoba'],
+          ['Inscrita', 'Rosa Tort Pallás'],
+          ['Año de nacimiento', '1933 (poner día/mes si lo tenéis; si no, 01/01/1933)'],
+          ['Padres', 'Olegario Tort Oller y Rosa Pallás Portell'],
+          ['Parentesco', 'Nieto (o hija si lo pide tu madre)']
+        ],
+        obs: 'Solicito certificación literal íntegra con filiación completa, mención de abuelos y pueblos de naturaleza de los padres para investigación genealógica familiar. Nacida en Córdoba en el año 1933 (fallecida en 2025). Si el día exacto no coincide por requisito del formulario, ruego consulten el índice del año 1933.'
+      },
+      {
+        id: 'rc-3', color: 'var(--c3)', priority: '1.3 · Desbloquea Baena',
+        title: 'Nacimiento LITERAL de Juan Romero Caballero',
+        unlocks: 'Aporta la edad y los padres de Juan Romero Moreno en Baena y confirma el enlace con Eloísa Caballero Pedraza.',
+        url: 'https://www.mjusticia.gob.es/ciudadania/tramites/solicitud-certificado-nacimiento-clave',
+        fields: [
+          ['Tipo de certificado', 'LITERAL (Nacimiento)'],
+          ['Registro Civil / Provincia', 'Córdoba / Córdoba'],
+          ['Inscrito', 'Juan Romero Caballero'],
+          ['Año de nacimiento', '1930 (poner día/mes si lo tenéis; si no, 01/01/1930)'],
+          ['Padres', 'Juan Romero Moreno y Eloísa Caballero Pedraza'],
+          ['Parentesco', 'Nieto (o hija si lo pide tu madre)']
+        ],
+        obs: 'Solicito certificación literal íntegra con filiación completa, abuelos y lugares de nacimiento de los padres para investigación genealógica familiar. Nacido en Córdoba en 1930 (fallecido en 2009). Si el día exacto no coincide por requisito del formulario, ruego revisar el índice del año 1930.'
+      },
+      {
+        id: 'rc-4', color: 'var(--c2)', priority: '1.4 · Aclara Joaquina Luque Cabello',
+        title: 'Matrimonio LITERAL de José María Ortiz Juárez y María Dolores de Andrés Luque',
+        unlocks: 'Aporta datos completos de Moisés (de) Andrés López y el pueblo de nacimiento de Joaquina Luque Cabello.',
+        url: 'https://www.mjusticia.gob.es/ciudadania/tramites/certificadocertificacion1',
+        fields: [
+          ['Tipo de certificado', 'LITERAL (Matrimonio)'],
+          ['Registro Civil / Provincia', 'Córdoba / Córdoba'],
+          ['Contrayente 1', 'José María Ortiz Juárez (n. Córdoba, 1915)'],
+          ['Contrayente 2', 'María Dolores de Andrés Luque (n. Córdoba)'],
+          ['Año / Parroquia', '1944 · Parroquia de San Francisco y San Eulogio'],
+          ['Parentesco', 'Nieto (o hijo si lo pide tu padre)']
+        ],
+        obs: 'Solicito certificación literal íntegra del matrimonio canónico celebrado en la Parroquia de San Francisco y San Eulogio de Córdoba en el año 1944, para investigación genealógica familiar. Ruego consten los datos completos de filiación y naturaleza de los contrayentes y de sus padres.'
+      },
+      {
+        id: 'rc-5', color: 'var(--c1)', priority: '1.5 · ¡La llave de Estepa (siglos XIII–XVIII)!',
+        title: 'Matrimonio LITERAL de Dionisio Ortiz Rivas y María Asunción Juárez Machuca',
+        unlocks: 'Confirma oficialmente si María Asunción era hija de José Juárez de Figueroa y Vergara y M.ª Matilde Machuca Moreno.',
+        url: 'https://www.mjusticia.gob.es/ciudadania/tramites/certificadocertificacion1',
+        fields: [
+          ['Tipo de certificado', 'LITERAL (Matrimonio)'],
+          ['Registro Civil / Provincia', 'Estepa / Sevilla'],
+          ['Contrayente 1', 'Dionisio Ortiz Rivas (n. Córdoba, 16/09/1885)'],
+          ['Contrayente 2', 'María Asunción Juárez Machuca (n. Estepa)'],
+          ['Rango estimado', '1909–1913 (poner 01/01/1912 si pide fecha exacta)'],
+          ['Parentesco', 'Bisnieto (o nieto si lo pide tu padre)']
+        ],
+        obs: 'Solicito certificación literal íntegra del matrimonio celebrado en Estepa aproximadamente entre 1909 y 1913 (su hijo mayor nació en Córdoba el 07/10/1913), para investigación genealógica familiar. Desconozco la fecha exacta y tomo/página; ruego búsqueda en los índices de matrimonios de Estepa de 1909 a 1913.'
+      },
+      {
+        id: 'rc-6', color: 'var(--c2)', priority: '1.6 · Desbloquea Albacete',
+        title: 'Nacimiento LITERAL de Moisés Andrés López (sin «de»)',
+        unlocks: 'Saca a la luz a tus tatarabuelos Andrés y López y sus 4 padres en Albacete.',
+        url: 'https://www.mjusticia.gob.es/ciudadania/tramites/solicitud-certificado-nacimiento-clave',
+        fields: [
+          ['Tipo de certificado', 'LITERAL (Nacimiento)'],
+          ['Registro Civil / Provincia', 'Albacete / Albacete'],
+          ['Inscrito', 'Moisés Andrés López (¡escribir sin «de»!)'],
+          ['Fecha estimada', 'Septiembre de 1880 (jubilado el 25/09/1950 a los 70 años)'],
+          ['Padres', 'Desconocidos (dejar en blanco)'],
+          ['Parentesco', 'Bisnieto (o nieto si lo pide tu padre)']
+        ],
+        obs: 'Solicito certificación literal íntegra con mención de padres y abuelos para investigación genealógica familiar. El inscrito fue Profesor adjunto y Secretario de la Escuela del Magisterio de Córdoba (jubilado por Orden de 25/09/1950, BOE nº 344 de 10/12/1950), por lo que debió nacer en Albacete hacia septiembre de 1880 (rango 1879–1881). En uso familiar figura también como «Moisés de Andrés López».'
+      }
+    ];
+
+    const PHASE2 = [
+      {
+        id: 'em-1', color: 'var(--c2)', tag: '2.1 · Parroquia de Córdoba',
+        title: 'Parroquia de San Francisco y San Eulogio (Córdoba)',
+        contact: 'Plaza del Compás de San Francisco, s/n, 14003 Córdoba · Tel. 957 47 58 67 (Obispado: info@diocesisdecordoba.es)',
+        email: 'info@diocesisdecordoba.es',
+        subject: 'Solicitud de partida literal de matrimonio (año 1944) — Ortiz Juárez / de Andrés Luque',
+        body: (u) => `Estimado Sr. Párroco / Secretaría Parroquial de San Francisco y San Eulogio:\n\nMe pongo en contacto con ustedes como descendiente directo de don José María Ortiz Juárez (nacido en Córdoba en 1915 y fallecido en 2001) y doña María Dolores de Andrés Luque, quienes contrajeron matrimonio canónico en esa parroquia de San Francisco y San Eulogio en el año 1944.\n\nCon motivo de la elaboración de nuestro árbol genealógico familiar, les solicito amablemente una certificación literal de su partida de matrimonio (o los datos completos que consten en el asiento y expediente matrimonial: parroquias y fechas de bautismo de ambos contrayentes, y nombres completos y pueblos de origen de sus padres: Dionisio Ortiz Rivas, María Asunción Juárez Machuca, Moisés [de] Andrés López y Joaquina Luque Cabello).\n\nQuedo a su disposición para acudir en horario de despacho parroquial, abonar las tasas correspondientes y acreditar el parentesco con mi DNI.\n\nMuchas gracias de antemano por su atención.\n\nAtentamente,\n${u.name}\nDNI: ${u.dni}\nTeléfono: ${u.phone}\nCorreo: ${u.email}`
+      },
+      {
+        id: 'em-2', color: 'var(--c3)', tag: '2.2 · Expediente municipal',
+        title: 'Archivo Municipal de Córdoba — Juan Romero Moreno',
+        contact: 'archivo@ayuncordoba.es · Tel. 957 20 35 70 · C/ Sánchez de Feria, 6, Córdoba (Sede electrónica: Unidad LA0016672)',
+        email: 'archivo@ayuncordoba.es',
+        subject: 'Consulta de expediente personal histórico — Juan Romero Moreno (oficial municipal, 1919–1934)',
+        body: (u) => `Estimado personal del Archivo Municipal de Córdoba:\n\nMe dirijo a ustedes con motivo de una investigación genealógica familiar para solicitar información y, si fuera posible, copia digital o consulta del expediente personal (hoja de servicios, nombramiento o documentación asociada) de mi antepasado:\n\n- Nombre completo: Juan Romero Moreno\n- Origen: Natural de Baena (Córdoba)\n- Vinculación municipal: Recaudador de arbitrios y oficial del Ayuntamiento de Córdoba (colaboró con el archivero D. José María Rey Díaz en la inauguración de la primera Biblioteca Popular el 24 de marzo de 1919, y aparece citado como oficial municipal en junio de 1934).\n- Esposa: Eloísa Caballero Pedraza.\n\nNuestro interés principal es conocer su fecha exacta de nacimiento en Baena y los nombres de sus padres que consten en su expediente municipal.\n\nQuedo a su disposición para acudir a la Sala de Investigadores con mi DNI o seguir el procedimiento que nos indiquen.\n\nUn cordial saludo y muchas gracias,\n${u.name}\nDNI: ${u.dni}\nTeléfono: ${u.phone}\nCorreo: ${u.email}`
+      },
+      {
+        id: 'em-3', color: 'var(--c4)', tag: '2.3 · Expediente colegial',
+        title: 'Colegio Oficial de Agentes Comerciales de Córdoba (COACO) — Olegario Tort Oller',
+        contact: 'coaco@coaco.es / cordoba@cgac.es · Tel. 957 29 48 99 · Plaza de Ramón y Cajal, 5, 14003 Córdoba',
+        email: 'coaco@coaco.es',
+        subject: 'Consulta histórica familiar — D. Olegario Tort Oller (Tesorero de la Junta en 1942)',
+        body: (u) => `Estimados señores del Ilustre Colegio Oficial de Agentes Comerciales de Córdoba:\n\nMe pongo en contacto con ustedes como descendiente directo de don Olegario Tort Oller, quien fue colegiado de esa institución y desempeñó el cargo de Tesorero en la Junta de Gobierno elegida el 30 de mayo de 1942, según consta en la reseña histórica publicada en su web.\n\nEstamos reconstruyendo nuestro árbol genealógico familiar y no tenemos certeza absoluta sobre su municipio exacto de nacimiento en Cataluña (posiblemente Manlleu o un pueblo cercano de Osona/Bages) ni su fecha exacta de nacimiento o filiación. Les agradeceríamos enormemente si pudieran comprobar en el archivo histórico del Colegio si se conserva su ficha o expediente de colegiación con esos datos.\n\nAgradeciendo de antemano su tiempo y atención, quedo a su disposición para acreditar el parentesco.\n\nAtentamente,\n${u.name}\nDNI: ${u.dni}\nTeléfono: ${u.phone}\nCorreo: ${u.email}`
+      },
+      {
+        id: 'em-4', color: 'var(--c1)', tag: '2.4 · Parroquia matriz de Estepa',
+        title: 'Parroquia de Santa María de la Asunción de Estepa (Sevilla)',
+        contact: 'Plaza de los Remedios, 1, 41560 Estepa · Tel. 954 82 00 49 (y San Sebastián: 954 82 00 83) · Archivo Arzobispado Sevilla: 954 50 55 05',
+        email: '',
+        subject: 'Solicitud de partidas de matrimonio (1909–1913) y bautismo (1882–1893) — María Asunción Juárez Machuca',
+        body: (u) => `Estimado Sr. Párroco / Archivero de las Parroquias de Estepa:\n\nMe dirijo a usted como descendiente directo de doña María Asunción Juárez Machuca, natural de Estepa, quien contrajo matrimonio en esa localidad hacia 1909–1912 con don Dionisio Ortiz Rivas (su primer hijo nació en Córdoba el 7 de octubre de 1913).\n\nPara nuestra investigación genealógica familiar, desearíamos solicitar la búsqueda y certificación literal (o transcripción) de:\n1. La partida de matrimonio de Dionisio Ortiz Rivas y María Asunción Juárez Machuca (aproximadamente entre 1909 y 1913).\n2. La partida de bautismo de María Asunción Juárez Machuca (aproximadamente entre 1882 y 1893), muy probablemente hija de don José Juárez de Figueroa y Vergara y doña María Matilde Machuca Moreno.\n\nAgradeceríamos que nos indicaran el procedimiento, tasas o cita para consultar los libros sacramentales.\n\nMuchas gracias por su atención.\n\nAtentamente,\n${u.name}\nDNI: ${u.dni}\nTeléfono: ${u.phone}\nCorreo: ${u.email}`
+      }
+    ];
+
+    const PHASE3 = [
+      {
+        id: 'em-5', color: 'var(--c3)', tag: '3.1 · ¡Listo para enviar hoy! (Villaviciosa 1849)',
+        title: 'Archivo General del Obispado de Córdoba — Rama Villaviciosa de Córdoba',
+        contact: 'info@diocesisdecordoba.es · Tel. 957 49 64 74 · Formularios oficiales: https://diocesisdecordoba.es/documentacion',
+        email: 'info@diocesisdecordoba.es',
+        subject: 'Solicitud de partidas sacramentales históricas — Villaviciosa de Córdoba (1849 y anterior)',
+        body: (u) => `Estimado Archivo General del Obispado de Córdoba:\n\nPara continuar una investigación genealógica familiar sobre nuestra rama procedente de Villaviciosa de Córdoba, solicito información sobre el procedimiento (y, en su caso, certificación o cita de consulta) para localizar los siguientes asientos de la Parroquia de San José de Villaviciosa de Córdoba:\n\n1. Partida de bautismo de María Concepción Pedraza Caballero, nacida en Villaviciosa de Córdoba en el año 1849 (hija de Ramón Pedraza Seco y María Jesús Caballero Nevado; fallecida el 30/10/1918).\n2. Partida de matrimonio de Eustoquio Caballero Sánchez y María Concepción Pedraza Caballero (Villaviciosa de Córdoba, ca. 1865–1875).\n3. Partida de matrimonio de Ramón Pedraza Seco y María Jesús Caballero Nevado (Villaviciosa de Córdoba / Espiel, ca. 1835–1848).\n\nQuedo a la espera de sus indicaciones sobre el formulario oficial y las tasas aplicables.\n\nAtentamente,\n${u.name}\nDNI: ${u.dni}\nTeléfono: ${u.phone}\nCorreo: ${u.email}`
+      },
+      {
+        id: 'em-6', color: 'var(--c2)', tag: '3.2 · Albacete (ca. sep. 1880)',
+        title: 'Archivo Histórico Diocesano de Albacete — Moisés Andrés López',
+        contact: 'archivohistorico@diocesisalbacete.org · Tel. 967 22 26 00 · Web: https://diocesisalbacete.org/archivo-historico-diocesano/',
+        email: 'archivohistorico@diocesisalbacete.org',
+        subject: 'Solicitud de búsqueda de partida de bautismo (ca. sep. 1880) — Moisés Andrés López',
+        body: (u) => `Estimado Archivo Histórico Diocesano de Albacete:\n\nMe pongo en contacto con ustedes para solicitar la búsqueda y certificación de la partida de bautismo de mi antepasado:\n\n- Nombre: Moisés Andrés López (en uso familiar también «Moisés de Andrés López»)\n- Lugar de bautismo: Albacete (probablemente parroquia de San Juan Bautista)\n- Fecha estimada: Septiembre de 1880 (rango 1879–1881), deducida de su jubilación reglamentaria a los 70 años como Profesor adjunto de la Escuela del Magisterio de Córdoba (Orden de 25/09/1950, BOE nº 344 de 10/12/1950).\n\nLes ruego me indiquen el procedimiento y las tasas correspondientes para tramitar la búsqueda y recibir la partida.\n\nMuchas gracias de antemano.\n\nAtentamente,\n${u.name}\nDNI: ${u.dni}\nTeléfono: ${u.phone}\nCorreo: ${u.email}`
+      },
+      {
+        id: 'em-7', color: 'var(--c4)', tag: '3.3 · Enviar tras confirmar municipio en Fase 1.2',
+        title: 'Arxiu i Biblioteca Episcopal de Vic (ABEV) — Manlleu / Osona',
+        contact: 'abev@abev.net (Obispado: registre@bisbatvic.org) · Tel. 93 889 44 32 · Web: https://www.abev.net/',
+        email: 'abev@abev.net',
+        subject: 'Sol·licitud de cerca de partides sacramentals (Manlleu / Osona) — Olegario Tort Oller i Rosa Pallàs Portell',
+        body: (u) => `Estimats responsables de l'Arxiu Episcopal de Vic / Estimados responsables del Arxiu Episcopal de Vic:\n\nMe pongo en contacto con ustedes con motivo de una investigación genealógica familiar para solicitar información sobre el procedimiento de consulta o certificación de las partidas de bautismo (y posible matrimonio) de mis bisabuelos maternos, originarios de esa comarca (posiblemente Manlleu u otra parroquia de Osona/Bages):\n\n- Olegario (Oleguer) Tort Oller (nacido aproximadamente entre 1890 y 1908; residente posteriormente en Córdoba como agente comercial).\n- Rosa Pallás / Pallàs Portell (nacida aproximadamente entre 1895 y 1910).\n\nAgradecería nos indicaran cómo solicitar la búsqueda en los fondos parroquiales custodiados en el Arxiu Episcopal de Vic y las tasas aplicables.\n\nMuchas gracias de antemano por su ayuda.\n\nAtentamente,\n${u.name}\nDNI: ${u.dni}\nTeléfono: ${u.phone}\nCorreo: ${u.email}`
+      }
+    ];
+
+    function getUser() {
+      return {
+        name: document.getElementById('f-name').value.trim() || '[Tu nombre completo]',
+        dni: document.getElementById('f-dni').value.trim() || '[Tu DNI]',
+        phone: document.getElementById('f-phone').value.trim() || '[Tu teléfono]',
+        email: document.getElementById('f-email').value.trim() || '[Tu correo]'
+      };
+    }
+
+    function isDone(id) {
+      try { return localStorage.getItem('ortiz_req_' + id) === '1'; } catch { return false; }
+    }
+
+    function toggleDone(id) {
+      try { localStorage.setItem('ortiz_req_' + id, isDone(id) ? '0' : '1'); } catch {}
+      renderAll();
+    }
+
+    function copyText(text) {
+      navigator.clipboard.writeText(text).then(() => {
+        const t = document.getElementById('toast');
+        t.classList.add('show');
+        setTimeout(() => t.classList.remove('show'), 1800);
+      }).catch(() => alert('No se pudo copiar automáticamente; selecciona el texto manualmente.'));
+    }
+
+    function esc(s) {
+      return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function renderEmailList(items, containerId) {
+      const u = getUser();
+      document.getElementById(containerId).innerHTML = items.map(item => {
+        const done = isDone(item.id);
+        const bodyText = item.body(u);
+        const mailto = item.email
+          ? `mailto:${item.email}?subject=${encodeURIComponent(item.subject)}&body=${encodeURIComponent(bodyText)}`
+          : '';
+        return `
+          <article class="req-card ${done ? 'done' : ''}">
+            <div class="bar" style="background:${item.color};"></div>
+            <div class="row between">
+              <span class="badge">${item.tag}</span>
+              <label class="check-label no-print">
+                <input type="checkbox" ${done ? 'checked' : ''} onchange="toggleDone('${item.id}')" />
+                <span>${done ? 'Solicitada' : 'Marcar como solicitada'}</span>
+              </label>
+            </div>
+            <h3 style="margin-top:8px;">${item.title}</h3>
+            <p class="muted"><strong>Contacto:</strong> ${item.contact}</p>
+            <p class="muted" style="margin-top:4px;"><strong>Asunto:</strong> ${esc(item.subject)}</p>
+            <pre class="template" id="tpl-${item.id}">${esc(bodyText)}</pre>
+            <div class="row no-print" style="margin-top:10px;">
+              <button class="btn btn-primary" onclick="copyText(document.getElementById('tpl-${item.id}').textContent)">Copiar carta</button>
+              <button class="btn" onclick="copyText(${JSON.stringify(item.subject)})">Copiar asunto</button>
+              ${mailto ? `<a class="btn" href="${mailto}">Abrir en mi correo ↗</a>` : ''}
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function renderAll() {
+      document.getElementById('phase1-list').innerHTML = PHASE1.map(item => {
+        const done = isDone(item.id);
+        return `
+          <article class="req-card ${done ? 'done' : ''}">
+            <div class="bar" style="background:${item.color};"></div>
+            <div class="row between">
+              <span class="badge">${item.priority}</span>
+              <label class="check-label no-print">
+                <input type="checkbox" ${done ? 'checked' : ''} onchange="toggleDone('${item.id}')" />
+                <span>${done ? 'Solicitada' : 'Marcar como solicitada'}</span>
+              </label>
+            </div>
+            <h3 style="margin-top:8px;">${item.title}</h3>
+            <p class="muted"><strong>Qué desbloquea:</strong> ${item.unlocks}</p>
+            <div class="kv-grid">
+              ${item.fields.map(([k, v]) => `
+                <div class="kv">
+                  <div class="kv-k">${k}</div>
+                  <div class="kv-v">${v}</div>
+                </div>
+              `).join('')}
+            </div>
+            <div style="font-size:12px; font-weight:700; color:var(--muted);">Texto listo para el campo «Observaciones»:</div>
+            <pre class="template" id="obs-${item.id}">${esc(item.obs)}</pre>
+            <div class="row no-print" style="margin-top:10px;">
+              <button class="btn btn-primary" onclick="copyText(document.getElementById('obs-${item.id}').textContent)">Copiar observaciones</button>
+              <a class="btn" href="${item.url}" target="_blank" rel="noopener noreferrer">Abrir Sede Ministerio de Justicia ↗</a>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      renderEmailList(PHASE2, 'phase2-list');
+      renderEmailList(PHASE3, 'phase3-list');
+    }
+
+    function toggleTheme() {
+      const dark = document.body.classList.contains('theme-dark');
+      document.body.classList.toggle('theme-dark', !dark);
+      document.body.classList.toggle('theme-light', dark);
+      document.getElementById('theme-btn').textContent = dark ? 'Modo oscuro' : 'Modo claro';
+    }
+
+    if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+      toggleTheme();
+    }
+    renderAll();
+  </script>
+</body>
+</html>
