@@ -1,0 +1,1458 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Árbol Genealógico — José María Ortiz Romero (Versión Portátil)</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+
+    /* Standalone light & dark palettes (only applied when opened outside host or via theme button) */
+    body.standalone-light {
+      --bg: #f6f5f0;
+      --surface: #ffffff;
+      --surface-alt: #fbfaf7;
+      --secondary: #efece4;
+      --secondary-fg: #2c2825;
+      --border: #ddd8cc;
+      --border-soft: #eae6dc;
+      --fg: #1c1917;
+      --muted: #5c564f;
+      --primary: #8b4513;
+      --primary-fg: #ffffff;
+      --link: #7c3a10;
+      --success: #1b6b3a;
+      --warning: #b45309;
+      --c1: #2563eb;
+      --c2: #7c3aed;
+      --c3: #0f766e;
+      --c4: #c2410c;
+      --shadow: 0 1px 3px rgba(28, 25, 23, 0.06);
+      --shadow-lg: 0 12px 32px rgba(28, 25, 23, 0.18);
+    }
+
+    body.standalone-dark {
+      --bg: #121110;
+      --surface: #1b1917;
+      --surface-alt: #23201d;
+      --secondary: #2b2723;
+      --secondary-fg: #f3efe8;
+      --border: #38332e;
+      --border-soft: #2c2824;
+      --fg: #f5f2eb;
+      --muted: #ada69c;
+      --primary: #d98a4a;
+      --primary-fg: #14110f;
+      --link: #e6a36b;
+      --success: #4ade80;
+      --warning: #fbbf24;
+      --c1: #60a5fa;
+      --c2: #a78bfa;
+      --c3: #2dd4bf;
+      --c4: #fb923c;
+      --shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+      --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.6);
+    }
+
+    /* Host-integrated fallback mapping when viewed inside an embedded host */
+    body:not(.standalone-light):not(.standalone-dark) {
+      --bg: var(--background, #f6f5f0);
+      --surface: var(--card, #ffffff);
+      --surface-alt: var(--content, #fbfaf7);
+      --secondary: var(--secondary, #efece4);
+      --secondary-fg: var(--secondary-foreground, #2c2825);
+      --border: var(--border, #ddd8cc);
+      --border-soft: var(--card-border, #eae6dc);
+      --fg: var(--foreground, #1c1917);
+      --muted: var(--muted-foreground, #5c564f);
+      --primary: var(--primary, #8b4513);
+      --primary-fg: var(--primary-foreground, #ffffff);
+      --link: var(--link, #7c3a10);
+      --success: var(--success, #1b6b3a);
+      --warning: var(--warning, #b45309);
+      --c1: var(--chart-1, #2563eb);
+      --c2: var(--chart-2, #7c3aed);
+      --c3: var(--chart-3, #0f766e);
+      --c4: var(--chart-4, #c2410c);
+      --shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+      --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.25);
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 16px 14px 36px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    @media (min-width: 640px) {
+      .container { padding: 24px 24px 48px; gap: 20px; }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .header-card { padding: 18px; }
+    @media (min-width: 640px) { .header-card { padding: 22px; } }
+
+    .header-top {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    @media (min-width: 1024px) {
+      .header-top {
+        flex-direction: row;
+        align-items: flex-start;
+        justify-content: space-between;
+      }
+    }
+
+    .badges { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 6px; }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--secondary);
+      color: var(--secondary-fg);
+      border: 1px solid var(--border);
+    }
+    .badge-success {
+      background: var(--surface-alt);
+      color: var(--success);
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 21px;
+      line-height: 1.25;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+    }
+    @media (min-width: 640px) { h1 { font-size: 25px; } }
+
+    .subtitle {
+      margin: 6px 0 0;
+      font-size: 13px;
+      color: var(--muted);
+      max-width: 68ch;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    @media (min-width: 640px) {
+      .kpi-grid { grid-template-columns: repeat(4, minmax(105px, 1fr)); }
+    }
+    .kpi {
+      background: var(--surface-alt);
+      border: 1px solid var(--border-soft);
+      border-radius: 10px;
+      padding: 8px 12px;
+    }
+    .kpi-label { font-size: 12px; color: var(--muted); }
+    .kpi-val { font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums; margin-top: 2px; }
+
+    .toolbar {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border-soft);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    @media (min-width: 860px) {
+      .toolbar {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+    }
+
+    .tabs {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      white-space: nowrap;
+      padding-bottom: 2px;
+    }
+    .tab-btn, .action-btn {
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 7px 12px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--muted);
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+    .tab-btn:hover, .action-btn:hover { color: var(--fg); border-color: var(--primary); }
+    .tab-btn.active {
+      background: var(--primary);
+      color: var(--primary-fg);
+      border-color: var(--primary);
+    }
+
+    .toolbar-right {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .toggle-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      cursor: pointer;
+      user-select: none;
+    }
+    .toggle-label input { accent-color: var(--primary); cursor: pointer; }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px 18px;
+      padding: 0 4px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .legend-item { display: inline-flex; align-items: center; gap: 6px; }
+    .dot { width: 9px; height: 9px; border-radius: 999px; display: inline-block; flex-shrink: 0; }
+    .swatch { width: 10px; height: 10px; border-radius: 3px; display: inline-block; flex-shrink: 0; }
+    .legend-branches { display: none; gap: 14px; margin-left: auto; }
+    @media (min-width: 768px) { .legend-branches { display: inline-flex; align-items: center; } }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+    @media (min-width: 1024px) {
+      .main-grid { grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); }
+    }
+    .main-grid.full-width {
+      grid-template-columns: 1fr;
+    }
+
+    .panel { padding: 16px; min-width: 0; }
+    .panel-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--border-soft);
+    }
+    .panel-title { margin: 0; font-size: 15px; font-weight: 700; }
+
+    select {
+      font-family: inherit;
+      font-size: 12px;
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--fg);
+      max-width: 100%;
+    }
+
+    .tree-scroll {
+      overflow-x: auto;
+      padding-bottom: 8px;
+    }
+    .tree-scroll::-webkit-scrollbar { height: 8px; width: 8px; }
+    .tree-scroll::-webkit-scrollbar-thumb { background: var(--border); border-radius: 999px; }
+
+    .tree-cols {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      min-width: max-content;
+    }
+    .gen-col {
+      width: 248px;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .gen-header {
+      padding: 7px 11px;
+      border-radius: 9px;
+      background: var(--secondary);
+      color: var(--secondary-fg);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+
+    .node-card {
+      width: 100%;
+      text-align: left;
+      font-family: inherit;
+      padding: 11px 12px 11px 16px;
+      border-radius: 10px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      color: var(--fg);
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+    }
+    .node-card:hover { transform: translateY(-1px); border-color: var(--primary); }
+    .node-card.selected { border-color: var(--primary); box-shadow: 0 0 0 2px var(--primary); }
+    .node-card.dashed { border-style: dashed; }
+    .accent-bar {
+      position: absolute;
+      left: 0; top: 0; bottom: 0;
+      width: 4px;
+    }
+    .node-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 12px;
+      margin-bottom: 4px;
+    }
+    .node-name { font-size: 14px; font-weight: 700; line-height: 1.3; }
+    .node-rel { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .node-meta {
+      margin-top: 8px;
+      padding-top: 7px;
+      border-top: 1px solid var(--border-soft);
+      font-size: 12px;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .node-place { color: var(--fg); font-weight: 600; }
+
+    .branches-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+    @media (min-width: 640px) { .branches-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+    .branch-card {
+      padding: 16px;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .branch-top-bar { position: absolute; top: 0; left: 0; right: 0; height: 4px; }
+    .branch-member-btn {
+      width: 100%;
+      text-align: left;
+      font-family: inherit;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border-soft);
+      color: var(--fg);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .branch-member-btn:hover { border-color: var(--primary); }
+
+    .roadmap-list { display: flex; flex-direction: column; gap: 12px; }
+    .roadmap-item {
+      padding: 14px 14px 14px 18px;
+      border-radius: 12px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border-soft);
+      position: relative;
+      overflow: hidden;
+    }
+    .roadmap-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .detail-desktop {
+      display: none;
+      padding: 18px;
+      position: sticky;
+      top: 16px;
+    }
+    @media (min-width: 1024px) { .detail-desktop { display: block; } }
+
+    .detail-box { display: flex; flex-direction: column; gap: 14px; }
+    .detail-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+    @media (min-width: 480px) { .detail-grid { grid-template-columns: repeat(2, 1fr); } }
+    .info-tile {
+      padding: 9px 11px;
+      border-radius: 9px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border-soft);
+    }
+    .section-label { font-size: 12px; font-weight: 700; margin-bottom: 5px; }
+    .body-text { font-size: 13px; color: var(--muted); margin: 0; line-height: 1.55; }
+    .list { margin: 0; padding-left: 18px; font-size: 12px; color: var(--muted); display: flex; flex-direction: column; gap: 5px; }
+    .list a { color: var(--link); text-decoration: underline; word-break: break-word; }
+
+    .parent-btn {
+      width: 100%;
+      text-align: left;
+      font-family: inherit;
+      font-size: 12px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--fg);
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .parent-btn:hover { border-color: var(--primary); }
+
+    .next-step-box {
+      padding: 11px 13px;
+      border-radius: 10px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+    }
+
+    /* Mobile modal */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(0, 0, 0, 0.58);
+      padding: 12px;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    .modal-backdrop.open { display: flex; }
+    @media (min-width: 640px) { .modal-backdrop { align-items: center; } }
+    @media (min-width: 1024px) { .modal-backdrop.open { display: none; } }
+    .modal-sheet {
+      width: 100%;
+      max-width: 560px;
+      max-height: 86vh;
+      overflow-y: auto;
+      padding: 18px;
+      box-shadow: var(--shadow-lg);
+    }
+    .modal-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--border-soft);
+    }
+
+    /* Full printable summary table/cards */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+    @media (min-width: 768px) { .summary-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .summary-item {
+      padding: 14px 14px 14px 18px;
+      border-radius: 12px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border-soft);
+      position: relative;
+      overflow: hidden;
+      break-inside: avoid;
+    }
+
+    .hidden { display: none !important; }
+
+    /* Print / PDF styling */
+    .print-only { display: none; }
+    @media print {
+      body, body.standalone-dark, body.standalone-light {
+        background: #ffffff !important;
+        color: #111111 !important;
+        --bg: #ffffff;
+        --surface: #ffffff;
+        --surface-alt: #f9f9f9;
+        --secondary: #f2f2f2;
+        --secondary-fg: #111111;
+        --border: #cccccc;
+        --border-soft: #e0e0e0;
+        --fg: #111111;
+        --muted: #444444;
+        --primary: #7c3a10;
+        --link: #111111;
+      }
+      .no-print { display: none !important; }
+      .print-only { display: block !important; }
+      .card { box-shadow: none !important; border: 1px solid #cccccc !important; }
+      .container { max-width: 100%; padding: 0; }
+      .main-grid { display: block !important; }
+      .detail-desktop { display: none !important; }
+      #panel-tree, #panel-branches { display: none !important; }
+      #panel-summary, #panel-archives { display: block !important; margin-bottom: 16px; }
+      .summary-grid { grid-template-columns: 1fr !important; }
+      a { text-decoration: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+
+    <!-- Header -->
+    <header class="card header-card">
+      <div class="header-top">
+        <div style="min-width:0;">
+          <div class="badges">
+            <span class="badge">Investigación Genealógica · Sistema Kekulé</span>
+            <span class="badge badge-success">Hasta 6 generaciones confirmadas</span>
+            <span class="badge no-print">Archivo 100 % portátil (sin conexión)</span>
+          </div>
+          <h1>Árbol Genealógico de José María Ortiz Romero</h1>
+          <p class="subtitle">
+            Raíces documentadas en Córdoba, Estepa (Sevilla), Villaviciosa de Córdoba, Baena, Albacete y Cataluña central (Osona / Bages). Haz clic en cualquier persona para abrir su ficha biográfica, fuentes y siguiente paso documental.
+          </p>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi">
+            <div class="kpi-label">Confirmados</div>
+            <div id="kpi-verified" class="kpi-val">—</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">Dato familiar</div>
+            <div id="kpi-family" class="kpi-val">—</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">Hipótesis Estepa</div>
+            <div id="kpi-probable" class="kpi-val" style="color: var(--warning);">—</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">Profundidad</div>
+            <div class="kpi-val" style="color: var(--primary);">Gen. 1–6+</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="toolbar no-print">
+        <div class="tabs" role="tablist">
+          <button id="tab-tree" class="tab-btn active" onclick="setView('tree')">Árbol por Generaciones</button>
+          <button id="tab-branches" class="tab-btn" onclick="setView('branches')">Por Ramas Familiares</button>
+          <button id="tab-summary" class="tab-btn" onclick="setView('summary')">Fichas Completas</button>
+          <button id="tab-archives" class="tab-btn" onclick="setView('archives')">Hoja de Ruta de Archivos</button>
+        </div>
+
+        <div class="toolbar-right">
+          <label class="toggle-label">
+            <input id="toggle-probable" type="checkbox" checked onchange="toggleProbable()" />
+            <span>Hipótesis Estepa (Juárez de Figueroa)</span>
+          </label>
+          <button class="action-btn" onclick="toggleTheme()" id="theme-btn" title="Cambiar entre modo claro y oscuro">Modo oscuro</button>
+          <button class="action-btn" onclick="window.print()" title="Imprimir o guardar como PDF">Imprimir / PDF</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Legend -->
+    <div class="legend">
+      <span class="legend-item"><span class="dot" style="background: var(--success);"></span>Confirmado en archivo / fuente pública</span>
+      <span class="legend-item"><span class="dot" style="background: var(--c1);"></span>Dato familiar</span>
+      <span class="legend-item"><span class="dot" style="background: var(--warning);"></span>Hipótesis probable (pendiente de acta)</span>
+      <span class="legend-branches">
+        <span class="legend-item"><span class="swatch" style="background: var(--c1);"></span>Ortiz–Juárez</span>
+        <span class="legend-item"><span class="swatch" style="background: var(--c2);"></span>de Andrés–Luque</span>
+        <span class="legend-item"><span class="swatch" style="background: var(--c3);"></span>Romero–Caballero</span>
+        <span class="legend-item"><span class="swatch" style="background: var(--c4);"></span>Tort–Pallás</span>
+      </span>
+    </div>
+
+    <!-- Main workspace -->
+    <div id="main-grid" class="main-grid">
+      <div style="min-width:0; display:flex; flex-direction:column; gap:16px;">
+
+        <!-- VIEW 1: PEDIGREE TREE -->
+        <section id="panel-tree" class="card panel">
+          <div class="panel-head">
+            <h2 class="panel-title">Pedigrí Ascendente (Generación 1 → 6+)</h2>
+            <select id="branch-filter" onchange="renderTree()" aria-label="Filtrar por rama">
+              <option value="all">Todas las ramas</option>
+              <option value="ortiz-juarez">Paterna · Ortiz–Juárez (Córdoba / Estepa)</option>
+              <option value="andres-cabello">Paterna · de Andrés–Luque Cabello (Albacete / Córdoba)</option>
+              <option value="romero-caballero">Materna · Romero–Caballero (Baena / Villaviciosa)</option>
+              <option value="tort-pallas">Materna · Tort–Pallás (Cataluña / Córdoba)</option>
+            </select>
+          </div>
+          <div id="tree-container" class="tree-scroll"></div>
+        </section>
+
+        <!-- VIEW 2: BY BRANCHES -->
+        <section id="panel-branches" class="hidden">
+          <div id="branches-container" class="branches-grid"></div>
+        </section>
+
+        <!-- VIEW 3: COMPLETE READABLE / PRINTABLE SUMMARY -->
+        <section id="panel-summary" class="card panel hidden">
+          <div class="panel-head">
+            <div>
+              <h2 class="panel-title">Fichas Completas por Generación</h2>
+              <p class="subtitle" style="margin-top:2px;">Vista continua ideal para leer en móvil o guardar como PDF con el botón «Imprimir / PDF».</p>
+            </div>
+          </div>
+          <div id="summary-container" class="summary-grid"></div>
+        </section>
+
+        <!-- VIEW 4: ARCHIVES ROADMAP -->
+        <section id="panel-archives" class="card panel hidden">
+          <div class="panel-head">
+            <div>
+              <h2 class="panel-title">Hoja de Ruta de Archivos Civiles y Parroquiales</h2>
+              <p class="subtitle" style="margin-top:2px;">Las 6 solicitudes concretas que desbloquean las cuatro ramas hasta los siglos XVI–XVIII.</p>
+            </div>
+          </div>
+          <div id="archives-container" class="roadmap-list"></div>
+        </section>
+
+      </div>
+
+      <!-- Desktop Sticky Detail Drawer -->
+      <aside id="detail-panel-desktop" class="card detail-desktop">
+        <div id="detail-content-desktop"></div>
+      </aside>
+    </div>
+
+    <!-- Mobile Modal Sheet -->
+    <div id="mobile-modal" class="modal-backdrop no-print" onclick="if(event.target===this) closeMobileModal()">
+      <div class="card modal-sheet">
+        <div class="modal-top">
+          <span style="font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:0.04em; color:var(--muted);">Ficha del Antepasado</span>
+          <button class="action-btn" onclick="closeMobileModal()">Cerrar</button>
+        </div>
+        <div id="detail-content-mobile"></div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    const BRANCH_META = {
+      'root': { label: 'Proband', color: 'var(--primary)' },
+      'paternal': { label: 'Línea Paterna', color: 'var(--c1)' },
+      'maternal': { label: 'Línea Materna', color: 'var(--c3)' },
+      'ortiz-juarez': { label: 'Ortiz – Juárez (Córdoba / Estepa)', color: 'var(--c1)' },
+      'andres-cabello': { label: 'de Andrés – Luque Cabello (Albacete / Córdoba)', color: 'var(--c2)' },
+      'romero-caballero': { label: 'Romero – Caballero (Baena / Villaviciosa)', color: 'var(--c3)' },
+      'tort-pallas': { label: 'Tort – Pallás (Cataluña / Córdoba)', color: 'var(--c4)' },
+    };
+
+    const STATUS_META = {
+      'verified': { label: 'Confirmado documentalmente', short: 'Confirmado', color: 'var(--success)' },
+      'family': { label: 'Dato familiar', short: 'Familiar', color: 'var(--c1)' },
+      'probable': { label: 'Hipótesis probable', short: 'Probable', color: 'var(--warning)' },
+    };
+
+    const PEOPLE = [
+      {
+        id: '1', kekule: '#1', gen: 1, branch: 'root', status: 'family',
+        name: 'José María Ortiz Romero',
+        relation: 'Consultante (Proband)',
+        dates: 'Residencia habitual: Córdoba',
+        place: 'Córdoba',
+        parents: ['2', '3'],
+        bio: 'Punto de partida del árbol genealógico. Reúne cuatro grandes troncos geográficos: Córdoba capital, Estepa (Sevilla), Villaviciosa de Córdoba y Baena, Albacete y la Cataluña central (entorno de Manlleu / Vic / Bages).',
+        siblings: [],
+        sources: ['Datos aportados por el usuario'],
+        nextStep: 'Utiliza la pestaña «Hoja de Ruta de Archivos» para solicitar las partidas literales gratuitas en la Sede Electrónica del Ministerio de Justicia.'
+      },
+      {
+        id: '2', kekule: '#2', gen: 2, branch: 'paternal', status: 'family',
+        name: 'Dionisio Ortiz de Andrés',
+        relation: 'Padre',
+        dates: 'Bautizado en Córdoba · Casado en San Hipólito',
+        place: 'Córdoba',
+        parents: ['4', '5'],
+        bio: 'Hijo del catedrático y académico cordobés José María Ortiz Juárez y de María Dolores de Andrés Luque. Casado con Rosa María Romero Tort en la Real Colegiata de San Hipólito (Córdoba). Hereda el nombre de pila de su bisabuelo matemático Dionisio Ortiz Rivas y de su tío abuelo el historiador del arte Dionisio Ortiz Juárez.',
+        siblings: [],
+        sources: ['Datos aportados por el usuario'],
+        nextStep: 'Su expediente matrimonial en la Real Colegiata de San Hipólito (Córdoba) recoge las parroquias de bautismo de ambos cónyuges.'
+      },
+      {
+        id: '3', kekule: '#3', gen: 2, branch: 'maternal', status: 'family',
+        name: 'Rosa María Romero Tort',
+        relation: 'Madre',
+        dates: 'Casada en San Hipólito (Córdoba)',
+        place: 'Córdoba',
+        parents: ['6', '7'],
+        bio: 'Hija de Juan Romero Caballero (1930–2009) y de Rosa Tort Pallás (1933–2025), casada con Dionisio Ortiz de Andrés en la Real Colegiata de San Hipólito (Córdoba). Une la rama cordobesa de Baena y Villaviciosa de Córdoba con la rama catalana afincada en Córdoba (Tort–Pallás).',
+        siblings: [],
+        sources: ['Datos aportados por el usuario'],
+        nextStep: 'Expediente matrimonial en la Real Colegiata de San Hipólito (Córdoba).'
+      },
+      {
+        id: '4', kekule: '#4', gen: 3, branch: 'ortiz-juarez', status: 'verified',
+        name: 'José María Ortiz Juárez',
+        relation: 'Abuelo paterno',
+        dates: '1915 – 1 dic. 2001 · Casado 1944 (San Francisco)',
+        place: 'Córdoba (baut., cas. y def.)',
+        parents: ['8', '9'],
+        bio: 'Destacada figura intelectual de Córdoba. Nacido en 1915 (confirmado por la familia, coincidiendo con Ateneo de Córdoba y Andalupedia frente al error de 1920 en Cordobapedia). Casó en 1944 en la Parroquia de San Francisco (San Francisco y San Eulogio, Córdoba) con María Dolores de Andrés Luque. Licenciado en Filosofía y Letras, Catedrático de Lengua y Literatura del IES Luis de Góngora (jubilado en 1985), Académico Numerario de la Real Academia de Córdoba (15 dic. 1962), Director del Instituto de Estudios Gongorinos (1989) y Cruz de Alfonso X el Sabio.',
+        siblings: [
+          'Dionisio Ortiz Juárez (7 oct. 1913 – 20 dic. 1986), primogénito de 7 hermanos, historiador del arte, autor de "Punzones de platería cordobesa" y director de la Escuela de Artes y Oficios de Córdoba (hoy Escuela de Arte Dionisio Ortiz).',
+          'Rafael Ortiz Juárez',
+          'Ángel Ortiz Juárez',
+          'Aurora Ortiz Juárez (nombre clave que coincide exactamente con Aurora Juárez de Figueroa y Vergara en Estepa)',
+          'María Asunción Ortiz Juárez (y un hermano/a más hasta completar los 7 hijos del matrimonio).'
+        ],
+        sources: [
+          'Confirmación familiar (año 1915, hermanos y boda en Parroquia de San Francisco en 1944)',
+          { label: 'BRAC nº 142 (2002) — Necrológica académica', url: 'https://storage.e.jimdo.com/file/ee18799c-549a-45d1-9d85-65431c8ff02e/BRAC-142-08.pdf' },
+          { label: 'BRAC nº 122 (1992) — El académico Dionisio Ortiz Juárez', url: 'https://storage.e.jimdo.com/file/28fb255b-c722-40a4-b383-bb92ea8a3600/BRAC-122-37.pdf' },
+          { label: 'Cordobapedia — Dionisio Ortiz Juárez', url: 'https://cordobapedia.datta.capital/wiki/Dionisio_Ortiz_Ju%C3%A1rez' }
+        ],
+        nextStep: 'La partida matrimonial de 1944 en la Parroquia de San Francisco (Córdoba) incluirá las parroquias de bautismo exactas de ambos abuelos y los datos completos de sus padres.'
+      },
+      {
+        id: '5', kekule: '#5', gen: 3, branch: 'andres-cabello', status: 'verified',
+        name: 'María Dolores de Andrés Luque',
+        relation: 'Abuela paterna',
+        dates: 'Bautizada en Córdoba · Casada 1944 (San Francisco)',
+        place: 'Córdoba',
+        parents: ['10', '11'],
+        bio: 'Esposa de José María Ortiz Juárez (casados en 1944 en la Parroquia de San Francisco de Córdoba; citada expresamente como "María Dolores" en la necrológica académica del BRAC nº 142, 2002). Confirmado por la familia que era hija del profesor Moisés (de) Andrés López y de Joaquina Luque Cabello.',
+        siblings: [],
+        sources: [
+          'Confirmación familiar (boda en Parroquia de San Francisco en 1944 y filiación Luque Cabello)',
+          { label: 'BRAC nº 142 (2002) — Mención como esposa de José M.ª Ortiz Juárez', url: 'https://storage.e.jimdo.com/file/ee18799c-549a-45d1-9d85-65431c8ff02e/BRAC-142-08.pdf' }
+        ],
+        nextStep: 'Solicitar su partida de matrimonio (Parroquia de San Francisco, 1944) o su nacimiento en el Registro Civil de Córdoba: ahí constará el pueblo de origen de Joaquina Luque Cabello y los nombres de los 4 abuelos (Andrés, López, Luque y Cabello).'
+      },
+      {
+        id: '6', kekule: '#6', gen: 3, branch: 'romero-caballero', status: 'family',
+        name: 'Juan Romero Caballero',
+        relation: 'Abuelo materno',
+        dates: '1930 – 2009',
+        place: 'Córdoba (bautizado)',
+        parents: ['12', '13'],
+        bio: 'Nacido en 1930 y fallecido en 2009 (datos familiares confirmados). Hijo del oficial municipal Juan Romero Moreno (natural de Baena) y de Eloísa Caballero Pedraza (natural de Villaviciosa de Córdoba). Casado con Rosa Tort Pallás (1933–2025).',
+        siblings: [],
+        sources: ['Datos aportados y confirmados por el usuario (1930–2009)'],
+        nextStep: 'Con el año exacto (1930, Córdoba), pedir su partida literal de nacimiento en el Registro Civil de Córdoba (online) te dará al instante los padres y edades de Juan Romero Moreno (Baena) y de Eloísa Caballero Pedraza.'
+      },
+      {
+        id: '7', kekule: '#7', gen: 3, branch: 'tort-pallas', status: 'family',
+        name: 'Rosa Tort Pallás',
+        relation: 'Abuela materna',
+        dates: '1933 – 2025',
+        place: 'Córdoba (bautizada)',
+        parents: ['14', '15'],
+        bio: 'Nacida en 1933 y fallecida en 2025 (datos familiares confirmados). Hija del agente comercial Olegario Tort Oller y de Rosa Pallás Portell. Aunque sus padres procedían de Cataluña, ella ya nació y fue bautizada en Córdoba.',
+        siblings: [],
+        sources: ['Datos aportados y confirmados por el usuario (1933–2025)'],
+        nextStep: 'Documento clave: con su año exacto (1933, Córdoba), pedir su partida literal de nacimiento en el Registro Civil de Córdoba revelará de inmediato el municipio catalán exacto de Olegario Tort Oller y Rosa Pallás Portell y los 4 abuelos catalanes.'
+      },
+      {
+        id: '8', kekule: '#8', gen: 4, branch: 'ortiz-juarez', status: 'verified',
+        name: 'Dionisio Ortiz Rivas',
+        relation: 'Bisabuelo paterno',
+        dates: '16 sep. 1885 – 29 may. 1962',
+        place: 'Córdoba (nac. y def.)',
+        parents: [],
+        bio: 'Matemático y Profesor Mercantil, "de familia de rancio abolengo cordobés". Estudió el Bachillerato en Sevilla y Córdoba; Facultad de Ciencias en Madrid; Escuela Superior de Artes e Industrias y Bellas Artes de Cádiz; y enseñó en Osuna, Utrera y en la Escuela de Artes y Oficios de Córdoba. Académico Correspondiente (18 ene. 1921) y Numerario (elegido 1926; discurso "El infinito matemático", 18 ene. 1958) de la Real Academia de Córdoba. Casó en Estepa (Sevilla) con María Asunción Juárez Machuca y tuvieron 7 hijos (entre ellos Dionisio, José María, Rafael, Ángel, Aurora y María Asunción).',
+        siblings: [],
+        sources: [
+          { label: 'BRAC nº 77 (1958), p. 3 — Biografía y fecha exacta de nacimiento', url: 'https://storage.e.jimdo.com/file/f7970e6c-b461-49d3-b5d7-c55dad65826e/BRAC-077-01.pdf' },
+          { label: 'BRAC nº 77 (1958) — Discurso de contestación de R. Aguilar Priego', url: 'https://storage.e.jimdo.com/file/e1f4aa29-2469-45a8-ad1c-176fc903f764/BRAC-077-05.pdf' },
+          { label: 'BRAC nº 84 (1962), p. 450 — Crónica necrológica', url: 'https://storage.e.jimdo.com/file/55ba7da9-aa38-4d68-83b4-b47cea1edad0/BRAC-084-13.pdf' },
+          { label: 'BRAC nº 9 (1924) — Teoría de la transformación numérica', url: 'https://hispadoc.es/ejemplar/547135' }
+        ],
+        nextStep: 'Dato de oro: con su fecha exacta de nacimiento (16/09/1885, Córdoba), puedes pedir hoy mismo su partida literal en el Registro Civil de Córdoba (Sede Electrónica del Ministerio de Justicia) para obtener a sus padres (Ortiz y Rivas) y 4 abuelos.'
+      },
+      {
+        id: '9', kekule: '#9', gen: 4, branch: 'ortiz-juarez', status: 'verified',
+        name: 'María Asunción Juárez Machuca',
+        relation: 'Bisabuela paterna',
+        dates: 'Finales s. XIX (ca. 1885–1892) – s. XX',
+        place: 'Estepa (Sevilla) [Hallazgo: no Córdoba]',
+        parents: ['18', '19'],
+        bio: 'Hallazgo documental clave: tanto Cordobapedia como El Día de Córdoba (14 feb. 2010) precisan que Dionisio Ortiz Rivas marchó a Estepa (Sevilla) a principios del s. XX para casarse con "una sevillana nacida en Estepa". Además, los nombres puestos a sus hijos —José María, Rafael, Aurora y María Asunción— replican exactamente el cuadro familiar de Estepa recogido en Archivo Hispalense (1955, p. 267): el abuelo Rafael Juárez de Figueroa y Sanabria y sus tres hijos José, Asunción y Aurora Juárez de Figueroa y Vergara. Esta coincidencia onomástica refuerza extraordinariamente su filiación con José Juárez de Figueroa y Vergara y María Matilde Machuca Moreno.',
+        siblings: ['Según la hipótesis documental de Estepa, tendría 5 hermanos/as, entre ellos Francisco, Rafael, Trinidad (n. 1878) y Miguel Juárez Machuca (n. 1879, † 1917 en Jalisco, México).'],
+        sources: [
+          'Confirmación familiar de los hijos (Rafael, Dionisio, José María, Ángel, Aurora y María Asunción)',
+          { label: 'Cordobapedia — Biografía de Dionisio Ortiz Juárez', url: 'https://cordobapedia.datta.capital/wiki/Dionisio_Ortiz_Ju%C3%A1rez' },
+          { label: 'El Día de Córdoba (14/02/2010) — Matilde Cabello', url: 'https://www.eldiadecordoba.es/cordoba/maestro-multidisciplinar-catapulto-Artes-Oficios_0_341965996.html' }
+        ],
+        nextStep: 'Solicitar la partida de matrimonio Ortiz Rivas – Juárez Machuca (ca. 1910–1912) en el Registro Civil de Estepa o en la Parroquia de Santa María de la Asunción de Estepa para confirmar oficialmente la filiación con José Juárez de Figueroa y Vergara y M.ª Matilde Machuca Moreno.'
+      },
+      {
+        id: '10', kekule: '#10', gen: 4, branch: 'andres-cabello', status: 'verified',
+        name: 'Moisés de Andrés López (Moisés Andrés López)',
+        relation: 'Bisabuelo paterno',
+        dates: 'ca. sep. 1880 (jubilado sep. 1950) – s. XX',
+        place: 'Albacete (bautizado) → Córdoba',
+        parents: [],
+        bio: '100 % confirmado documentalmente y por la familia. En el Boletín Oficial del Estado figura como don Moisés Andrés López: Profesor adjunto y Secretario de la Escuela del Magisterio de Córdoba (antes Escuela Normal del Magisterio Primario de Córdoba), documentado en la Gaceta de Madrid y el BOE entre 1934 y 1951. Jubilado por Orden de 25 de septiembre de 1950 (BOE nº 344, 10 dic. 1950, p. 5783), lo que sitúa su nacimiento en Albacete hacia septiembre de 1880. Casado con Joaquina Luque Cabello.',
+        siblings: [],
+        sources: [
+          'Confirmación familiar (profesor/secretario de Magisterio y esposa Joaquina Luque Cabello)',
+          { label: 'BOE nº 344 (10/12/1950), p. 5783 — Orden de 25/09/1950 de jubilación (BOE-A-1950-12958)', url: 'https://www.boe.es/gazeta/dias/1950/12/10/pdfs/BOE-1950-344.pdf' },
+          'Gaceta de Madrid (17/10/1934, 09/11/1934) y BOE (22/01/1942, 16/07/1942, 07/05/1946, 27/02/1949, 20/02/1951)',
+          { label: 'Archivo UCO (Helvia) — Fondos de la Escuela Normal de Maestros de Córdoba', url: 'https://helvia.uco.es/xmlui/bitstream/10396/264/3/13222284.pdf.txt' }
+        ],
+        nextStep: 'Con su nacimiento acotado a ca. septiembre de 1880 en Albacete (como Moisés Andrés López), puedes pedir su partida literal en el Registro Civil de Albacete (1880) y también su expediente de funcionario docente (Archivo General de la Administración / Escuela Normal de Córdoba).'
+      },
+      {
+        id: '11', kekule: '#11', gen: 4, branch: 'andres-cabello', status: 'family',
+        name: 'Joaquina Luque Cabello',
+        relation: 'Bisabuela paterna',
+        dates: 'Segunda mitad s. XIX (est.)',
+        place: 'Lugar de bautismo desconocido',
+        parents: [],
+        bio: 'Nombre completo confirmado por la familia: Joaquina Luque Cabello (aclarando así el segundo apellido "Luque" de su hija María Dolores de Andrés Luque). Esposa del profesor Moisés (de) Andrés López.',
+        siblings: [],
+        sources: ['Confirmación familiar del nombre completo Joaquina Luque Cabello'],
+        nextStep: 'La partida de nacimiento de María Dolores de Andrés Luque (Registro Civil de Córdoba) o su matrimonio en la Parroquia de San Francisco (1944) revelarán el pueblo de nacimiento de Joaquina Luque Cabello y los nombres de sus padres.'
+      },
+      {
+        id: '12', kekule: '#12', gen: 4, branch: 'romero-caballero', status: 'verified',
+        name: 'Juan Romero Moreno',
+        relation: 'Bisabuelo materno',
+        dates: 'Activo en el Ayuntamiento de Córdoba (1919–1934)',
+        place: 'Baena (Córdoba) → Córdoba capital',
+        parents: [],
+        bio: '100 % confirmado documentalmente y por la familia. Natural y bautizado en Baena, casado con Eloísa Caballero Pedraza (de Villaviciosa de Córdoba). Trabajó como funcionario del Ayuntamiento de Córdoba: antiguo recaudador de arbitrios municipales y oficial del Ayuntamiento, asistió al archivero José María Rey Díaz en la inauguración de la primera Biblioteca Popular municipal el 24 de marzo de 1919, y aparece citado como oficial del Ayuntamiento en el Diario de Córdoba del 16 de junio de 1934.',
+        siblings: [],
+        sources: [
+          'Confirmación familiar (origen en Baena y empleo en el Ayuntamiento de Córdoba)',
+          { label: 'Cordobapedia — Juan Romero Moreno (oficial del Ayuntamiento)', url: 'https://cordobapedia.datta.capital/wiki/Juan_Romero_Moreno' },
+          { label: 'Red Municipal de Bibliotecas de Córdoba (Centenario 1919–2019)', url: 'https://biblioteca.cordoba.es/blog/2019/03/nuestra-biblioteca-acaba-de-cumplir-sus-primeros-100-anos/' }
+        ],
+        nextStep: 'La partida literal de nacimiento de su hijo Juan Romero Caballero (Córdoba, 1930) dará su edad exacta y los nombres de sus padres en Baena; además, el Archivo Municipal de Córdoba conserva expedientes de personal del Ayuntamiento.'
+      },
+      {
+        id: '13', kekule: '#13', gen: 4, branch: 'romero-caballero', status: 'verified',
+        name: 'Eloísa Caballero Pedraza',
+        relation: 'Bisabuela materna',
+        dates: 'Finales s. XIX (ca. 1875–1895)',
+        place: 'Villaviciosa de Córdoba',
+        parents: ['26', '27'],
+        bio: 'Rama confirmada documentalmente dos generaciones más atrás. Eloísa Caballero Pedraza fue una de los trece hijos del matrimonio formado por el comerciante Eustoquio Caballero Sánchez y María Concepción Pedraza Caballero, vecinos de Villaviciosa de Córdoba.',
+        siblings: [
+          'Fermín, Rafael, María de los Ángeles, Mariano, Daniel († 18 mar. 1921 en Córdoba), Facundo, Facundo (2.º), Antonio, Miguel, Anastasio, María Jesús y Alfredo Caballero Pedraza.'
+        ],
+        sources: [
+          { label: 'Geni — Perfil familiar de Alfredo Caballero Pedraza (M.ª Asunción Varo Ugart)', url: 'https://www.geni.com/people/Alfredo-Caballero-Pedraza/6000000224729890960' },
+          { label: 'Geneanet (árbol tatunia, M.ª Asunción Varo Ugart) — Villaviciosa, Córdoba', url: 'https://es.geneanet.org/fonds/individus/?country%5B0%5D=ESP&go=1&nom=CABALLERO&page=4&region%5B0%5D=AND&size=100&subregion%5B0%5D=COR&zonegeo%5B0%5D=C%C3%B3rdoba,+Espa%C3%B1a' }
+        ],
+        nextStep: 'Consultar los fondos de la Parroquia de San José de Villaviciosa de Córdoba (Archivo General del Obispado de Córdoba) para continuar desde la Generación 6 hacia atrás.'
+      },
+      {
+        id: '14', kekule: '#14', gen: 4, branch: 'tort-pallas', status: 'verified',
+        name: 'Olegario Tort Oller',
+        relation: 'Bisabuelo materno',
+        dates: 'Agente comercial en Córdoba (doc. 1942–1944)',
+        place: 'Cataluña (¿Manlleu / Bages?) → Córdoba',
+        parents: [],
+        bio: '100 % confirmado documentalmente y por la familia. Agente comercial en Córdoba: don Olegario Tort Oller aparece registrado como Tesorero en la Junta de Gobierno del Colegio Oficial de Agentes Comerciales de Córdoba (COACO) elegida el 30 de mayo de 1942, y figura citado en el índice de ABC Sevilla (1 y 4 de octubre de 1944). El par poco común "Tort Oller" está documentado en Cataluña central y Barcelona en la misma época: Jaume Tort Oller en Avinyó (Bages, junto a Osona/Manlleu, 1937), Miquel Tort Oller en Barcelona (1937) y Francisco Tort Oller en la calle de Caspe nº 41 de Barcelona (1954).',
+        siblings: ['Posibles hermanos o parientes directos en Cataluña: Jaume Tort Oller (Avinyó, Bages, 1937), Miquel Tort Oller (Barcelona, 1937) y Francisco Tort Oller (Barcelona, 1954).'],
+        sources: [
+          'Confirmación familiar (profesión de agente comercial)',
+          { label: 'Colegio Oficial de Agentes Comerciales de Córdoba (COACO) — Historia (1942)', url: 'https://coaco.es/breve-historia-colegio/' },
+          { label: 'Referencia comarcal del apellido Tort Oller en Avinyó (Bages)', url: 'https://revoluciobages.org/ca/avinyo-2/' },
+          'ARCA (Biblioteca de Catalunya): Gaseta municipal de Barcelona (26/07/1954), La Humanitat (04/11/1937), El Diluvio (05/11/1937); índice de ABC Sevilla (01 y 04/10/1944)'
+        ],
+        nextStep: 'Pedir la partida literal de nacimiento de su hija Rosa Tort Pallás (Córdoba, 1933) y consultar el expediente colegial histórico del COACO (Córdoba) para confirmar su pueblo exacto en Cataluña (Manlleu, Avinyó, Vic o Barcelona).'
+      },
+      {
+        id: '15', kekule: '#15', gen: 4, branch: 'tort-pallas', status: 'family',
+        name: 'Rosa Pallás Portell',
+        relation: 'Bisabuela materna',
+        dates: 'Finales s. XIX / inicios s. XX',
+        place: 'Cataluña (¿Manlleu?) → Córdoba',
+        parents: [],
+        bio: 'Aportada como "Rosa Pallas Portel"; según la grafía catalana habitual correspondería a Pallàs / Pallás Portell. Esposa del agente comercial Olegario Tort Oller y madre de Rosa Tort Pallás (1933–2025).',
+        siblings: [],
+        sources: ['Datos aportados por el usuario'],
+        nextStep: 'Verificar su pueblo exacto de nacimiento en la partida de nacimiento de Rosa Tort Pallás (Córdoba, 1933) y seguir después en el Arxiu Episcopal de Vic (que conserva los libros parroquiales de Manlleu y Osona) o el Registro Civil correspondiente.'
+      },
+      {
+        id: '26', kekule: '#26', gen: 5, branch: 'romero-caballero', status: 'verified',
+        name: 'Eustoquio Caballero Sánchez',
+        relation: 'Tatarabuelo materno (padre de Eloísa Caballero)',
+        dates: 'Mediados s. XIX – inicios s. XX',
+        place: 'Villaviciosa de Córdoba',
+        parents: [],
+        bio: 'Comerciante de "Tejidos y quincalla" en Villaviciosa de Córdoba, documentado en las Guías históricas de la localidad (Archivo Histórico Provincial). Casado con María Concepción Pedraza Caballero, con quien tuvo trece hijos.',
+        siblings: [],
+        sources: [
+          { label: 'Geneanet (árbol tatunia) — Matrimonio Caballero Sánchez / Pedraza Caballero', url: 'https://es.geneanet.org/fonds/individus/?country%5B0%5D=ESP&go=1&nom=CABALLERO&page=4&region%5B0%5D=AND&size=100&subregion%5B0%5D=COR&zonegeo%5B0%5D=C%C3%B3rdoba,+Espa%C3%B1a' },
+          { label: 'Geni — Familia Caballero Pedraza', url: 'https://www.geni.com/people/Alfredo-Caballero-Pedraza/6000000224729890960' },
+          'Guías de Villaviciosa de Córdoba (A.H.P.)'
+        ],
+        nextStep: 'Solicitar su partida de matrimonio o bautismo en el Archivo General del Obispado de Córdoba (Parroquia de San José de Villaviciosa, ca. 1840–1850) para descubrir sus padres (Caballero y Sánchez).'
+      },
+      {
+        id: '27', kekule: '#27', gen: 5, branch: 'romero-caballero', status: 'verified',
+        name: 'María Concepción Pedraza Caballero',
+        relation: 'Tatarabuela materna (madre de Eloísa Caballero)',
+        dates: '1849 – 30 oct. 1918',
+        place: 'Villaviciosa de Córdoba',
+        parents: ['54', '55'],
+        bio: 'Nacida en 1849 en Villaviciosa de Córdoba y fallecida el 30 de octubre de 1918. Hija de Ramón Pedraza Seco y María Jesús Caballero Nevado. Casó con Eustoquio Caballero Sánchez y fue madre de 13 hijos.',
+        siblings: [],
+        sources: [
+          { label: 'Geneanet (árbol tatunia, M.ª Asunción Varo Ugart)', url: 'https://es.geneanet.org/fonds/individus/?country%5B0%5D=ESP&go=1&nom=CABALLERO&page=4&region%5B0%5D=AND&size=100&subregion%5B0%5D=COR&zonegeo%5B0%5D=C%C3%B3rdoba,+Espa%C3%B1a' },
+          { label: 'Geni — Perfil familiar Caballero Pedraza', url: 'https://www.geni.com/people/Alfredo-Caballero-Pedraza/6000000224729890960' }
+        ],
+        nextStep: 'Su partida de bautismo (1849, Villaviciosa) en el Archivo General del Obispado de Córdoba indicará también a los abuelos paternos (Pedraza–Seco) y maternos (Caballero–Nevado), llegando a la Generación 7 (~1790–1800).'
+      },
+      {
+        id: '54', kekule: '#54', gen: 6, branch: 'romero-caballero', status: 'verified',
+        name: 'Ramón Pedraza Seco',
+        relation: 'Trastatarabuelo materno',
+        dates: 'Primera mitad s. XIX (ca. 1815–1825)',
+        place: 'Villaviciosa de Córdoba',
+        parents: [],
+        bio: 'Padre confirmado de María Concepción Pedraza Caballero (n. 1849). Representa la generación más remota confirmada con certeza directa en el árbol.',
+        siblings: [],
+        sources: [
+          { label: 'Geneanet (árbol tatunia, M.ª Asunción Varo Ugart)', url: 'https://es.geneanet.org/fonds/individus/?country%5B0%5D=ESP&go=1&nom=CABALLERO&page=4&region%5B0%5D=AND&size=100&subregion%5B0%5D=COR&zonegeo%5B0%5D=C%C3%B3rdoba,+Espa%C3%B1a' }
+        ],
+        nextStep: 'Consultar libros sacramentales de Villaviciosa de Córdoba (y pueblos colindantes como Espiel o Almodóvar del Río) de principios del s. XIX en el Archivo General del Obispado de Córdoba.'
+      },
+      {
+        id: '55', kekule: '#55', gen: 6, branch: 'romero-caballero', status: 'verified',
+        name: 'María Jesús Caballero Nevado',
+        relation: 'Trastatarabuela materna',
+        dates: 'Primera mitad s. XIX (ca. 1815–1828)',
+        place: 'Villaviciosa de Córdoba / comarca de Espiel',
+        parents: [],
+        bio: 'Madre confirmada de María Concepción Pedraza Caballero (n. 1849). El binomio de apellidos Caballero Nevado tiene presencia histórica documentada en la misma comarca (Espiel–Villaviciosa): por ejemplo, Bartolomé Caballero Nevado firmó el acta de jura constitucional de Espiel el 16 de abril de 1820.',
+        siblings: [],
+        sources: [
+          { label: 'Geneanet (árbol tatunia, M.ª Asunción Varo Ugart)', url: 'https://es.geneanet.org/fonds/individus/?country%5B0%5D=ESP&go=1&nom=CABALLERO&page=4&region%5B0%5D=AND&size=100&subregion%5B0%5D=COR&zonegeo%5B0%5D=C%C3%B3rdoba,+Espa%C3%B1a' },
+          { label: 'Crónica de Córdoba y sus Pueblos XVIII — Referencia comarcal Caballero Nevado (1820)', url: 'https://s76a4b02427ea3879.jimcontent.com/download/version/1795174587/module/7236876375/name/PROCLAMACI%C3%93N%20Y%20JURA%20DE%20LA%20CONSTITUCI%C3%93N%20DE%201812%20EN%20ESPIEL.pdf' }
+        ],
+        nextStep: 'Comprobar en los archivos parroquiales de Villaviciosa y Espiel (Archivo Diocesano de Córdoba) su posible parentesco con Bartolomé Caballero Nevado (1820).'
+      },
+      {
+        id: '18', kekule: '#18?', gen: 5, branch: 'ortiz-juarez', status: 'probable',
+        name: 'José Juárez de Figueroa y Vergara',
+        relation: 'Candidato muy probable a tatarabuelo paterno',
+        dates: 'Mediados s. XIX (ca. 1850)',
+        place: 'Estepa (Sevilla)',
+        parents: ['36', '37'],
+        bio: 'Descendiente directo de la antigua nobleza y mayorazgos de Estepa. Hijo de Rafael Juárez de Figueroa y Sanabria y de N. Vergara (con dos hermanas llamadas Asunción y Aurora Juárez de Figueroa y Vergara). Casado con doña Matilde Machuca Moreno, tuvieron 6 hijos en Estepa: Archivo Hispalense (1955, pp. 267 y 271) cita a Francisco, Rafael y Trinidad, y Geneanet a Miguel (n. 1879). Pista onomástica extraordinaria: los hijos de tu bisabuela María Asunción Juárez Machuca se llamaron José María, Rafael, Aurora y María Asunción — repitiendo exactamente los cuatro nombres de esta familia estepeña (José, Rafael, Aurora y Asunción).',
+        siblings: ['Asunción Juárez de Figueroa y Vergara (casó con su primo Rafael Juárez de Figueroa y Pozo)', 'Aurora Juárez de Figueroa y Vergara'],
+        sources: [
+          { label: 'Archivo Hispalense nº 71 (1955), pp. 266–267 y 271 — Miguel Lasarte Cordero', url: 'https://archivohispalense.dipusevilla.es/1955/1955_071-071.pdf' },
+          { label: 'Geneanet (árbol agumar, Agustín Martín Agüera) — Estepa, Sevilla', url: 'https://es.geneanet.org/fonds/individus/?country__0__=ESP&go=1&nom=JUAREZ&page=2&region__0__=AND&size=50&subregion__0__=SEV&zonegeo__0__=Sevilla,+Espa%C3%B1a' }
+        ],
+        nextStep: 'PENDIENTE DE VERIFICACIÓN OFICIAL: confirmar con el acta de matrimonio/nacimiento en Estepa que María Asunción Juárez Machuca era una de los 6 hijos de este matrimonio.'
+      },
+      {
+        id: '19', kekule: '#19?', gen: 5, branch: 'ortiz-juarez', status: 'probable',
+        name: 'María Matilde Machuca Moreno',
+        relation: 'Candidata muy probable a tatarabuela paterna',
+        dates: 'Mediados s. XIX (ca. 1852)',
+        place: 'Estepa (Sevilla)',
+        parents: [],
+        bio: 'Esposa de José Juárez de Figueroa y Vergara en Estepa, madre de 6 hijos de apellidos Juárez (de Figueroa y) Machuca. Pertenecía a una destacada familia de hacendados de Estepa: su hermano (o pariente directo) Rafael Machuca Moreno casó con Natalia Juárez de Negrón y Lazarte y fue padre del Beato Rafael Machuca y Juárez de Negrón (bautizado en Santa María de la Asunción de Estepa en 1881, mártir en 1936).',
+        siblings: ['Rafael Machuca Moreno (hacendado de Estepa, padre del Beato Rafael Machuca y Juárez de Negrón, n. 1881).'],
+        sources: [
+          { label: 'Archivo Hispalense nº 71 (1955), p. 267', url: 'https://archivohispalense.dipusevilla.es/1955/1955_071-071.pdf' },
+          { label: 'Geneanet (árbol agumar) — Estepa, Sevilla', url: 'https://es.geneanet.org/fonds/individus/?country__0__=ESP&go=1&nom=JUAREZ&page=2&region__0__=AND&size=50&subregion__0__=SEV&zonegeo__0__=Sevilla,+Espa%C3%B1a' },
+          { label: 'Archidiócesis de Sevilla — Biografía del P. Rafael Machuca y Juárez de Negrón', url: 'https://www.archisevillasiempreadelante.org/rafael-machuca-y-juarez-de-negron-pbro/' }
+        ],
+        nextStep: 'Confirmar el enlace en el Registro Civil de Estepa o Parroquia de Santa María de la Asunción.'
+      },
+      {
+        id: '36', kekule: '#36?', gen: 6, branch: 'ortiz-juarez', status: 'probable',
+        name: 'Rafael Juárez de Figueroa y Sanabria',
+        relation: 'Candidato a trastatarabuelo paterno',
+        dates: 'Primera mitad s. XIX',
+        place: 'Estepa (Sevilla)',
+        parents: ['hist-estepa'],
+        bio: 'Citado literalmente en el estudio de Miguel Lasarte Cordero (Archivo Hispalense, 1955, p. 267) como "el último mayorazgo de las ramas que siguieron en esta villa, don Rafael Juares de Figueroa y Sanabria", casado con una señora de apellido Vergara. De sus descendientes proceden las ramas modernas estepeñas Juárez-Machuca, Juárez-Vergara, Juárez-Carrero y Juárez-Frutos.',
+        siblings: [],
+        sources: [
+          { label: 'Archivo Hispalense nº 71 (1955), p. 267 — Mayorazgos de la nobleza estepeña', url: 'https://archivohispalense.dipusevilla.es/1955/1955_071-071.pdf' }
+        ],
+        nextStep: 'Una vez confirmado el enlace en Gen. 5, conectar mediante los libros sacramentales de Estepa (siglo XVIII) su línea exacta hasta el tronco medieval de los Juárez de Figueroa.'
+      },
+      {
+        id: '37', kekule: '#37?', gen: 6, branch: 'ortiz-juarez', status: 'probable',
+        name: 'N. Vergara',
+        relation: 'Candidata a trastatarabuela paterna',
+        dates: 'Primera mitad s. XIX',
+        place: 'Estepa (Sevilla)',
+        parents: [],
+        bio: 'Esposa de don Rafael Juárez de Figueroa y Sanabria, madre de José, Asunción y Aurora Juárez de Figueroa y Vergara. Perteneciente al linaje hidalgo de los Vergara de Estepa (emparentados ya desde siglos atrás con los Juárez de Figueroa).',
+        siblings: [],
+        sources: [
+          { label: 'Archivo Hispalense nº 71 (1955), pp. 267 y 269', url: 'https://archivohispalense.dipusevilla.es/1955/1955_071-071.pdf' }
+        ],
+        nextStep: 'El nombre de pila completo aparecerá en el acta de bautismo o matrimonio de su hijo José en Estepa.'
+      },
+      {
+        id: 'hist-estepa', kekule: 's. XIII–XVIII', gen: 7, branch: 'ortiz-juarez', status: 'probable',
+        name: 'Linaje histórico Juárez de Figueroa (s. XIII–XVIII)',
+        relation: 'Tronco señorial en Estepa (eslabones del s. XVIII por enlazar)',
+        dates: 's. XIII – s. XVIII',
+        place: 'Galicia → Baeza → Estepa (Sevilla)',
+        parents: [],
+        bio: 'Documentado íntegro en Archivo Hispalense nº 71 (1955, pp. 266–267): armas "en campo de oro, cinco hojas de higuera verde". Sucesión registrada en Estepa: Don Suero de Figueroa (caballero de Baeza) → Don Lorenzo Juárez de Figueroa "Gallinato" (conquistador y primer Alcaide de Estepa, sepultado en la Catedral de Sevilla) → Don Suero → Lorenzo (Alcaide de Segura) → Alonso (Alcaide de Segura) → Alonso Juárez Muñoz y Catalina de Velasco → Pedro y Leonor de la Rocha → Alonso y María Juárez de Figueroa → Fernán Juárez de Figueroa ("pariente mayor y cabeza de todos los Figueroas de Estepa") y Catalina Sánchez de León. De este mismo tronco procedieron el 33.º Gran Maestre de Santiago (1387–1409) y su hija Catalina de Figueroa, primera Marquesa de Santillana, así como los Juárez de Negrón (por el enlace con Juana de Negrón y Córdoba).',
+        siblings: [],
+        sources: [
+          { label: 'Archivo Hispalense nº 71 (1955), pp. 266–273 — Extracción completa', url: 'https://archivohispalense.dipusevilla.es/1955/1955_071-071.pdf' },
+          { label: 'Geneanet (árboles evagarj1 y labraira) — Estepa, s. XVII', url: 'https://es.geneanet.org/fonds/individus/?country%5B0%5D=ESP&go=1&nom=JUAREZ&page=1&region%5B0%5D=AND&size=50&subregion%5B0%5D=SEV&zonegeo%5B0%5D=Sevilla,+Espa%C3%B1a' }
+        ],
+        nextStep: 'Verificar primero Gen. 5 (María Asunción Juárez Machuca) y luego enlazar los padrones y libros sacramentales de Santa María y San Sebastián de Estepa del s. XVIII (Archivo General del Arzobispado de Sevilla).'
+      }
+    ];
+
+    const ARCHIVES_ROADMAP = [
+      {
+        priority: 'Prioridad 1 · Rápida y 100 % online',
+        branch: 'Ortiz Rivas (Córdoba)',
+        color: 'var(--c1)',
+        institution: 'Registro Civil de Córdoba (Sede Electrónica del Ministerio de Justicia)',
+        document: 'Certificado literal de nacimiento de Dionisio Ortiz Rivas (16 de septiembre de 1885, Córdoba)',
+        unlocks: 'Desbloquea al instante los nombres y orígenes de tus tatarabuelos Ortiz y Rivas (Gen. 5) y tus 4 trastatarabuelos (Gen. 6) en Córdoba.'
+      },
+      {
+        priority: 'Prioridad 2 · Salta potencialmente al siglo XIII–XVII',
+        branch: 'Juárez Machuca (Estepa, Sevilla)',
+        color: 'var(--c1)',
+        institution: 'Registro Civil de Estepa y Parroquia de Santa María de la Asunción (Estepa)',
+        document: 'Certificado literal de matrimonio de Dionisio Ortiz Rivas y María Asunción Juárez Machuca (ca. 1910–1912) y nacimiento de María Asunción (ca. 1885–1892)',
+        unlocks: 'Confirma oficialmente la filiación (ya casi segura por la coincidencia exacta de nombres: José, Rafael, Aurora y Asunción) con José Juárez de Figueroa y Vergara y M.ª Matilde Machuca Moreno.'
+      },
+      {
+        priority: 'Prioridad 3 · Año exacto 1933 (desbloquea Cataluña)',
+        branch: 'Tort Oller – Pallás Portell (Cataluña)',
+        color: 'var(--c4)',
+        institution: 'Registro Civil de Córdoba + expediente del COACO (1942) → Arxiu Episcopal de Vic (Manlleu) / Registro Civil catalán',
+        document: 'Certificado literal de nacimiento de Rosa Tort Pallás (Córdoba, 1933)',
+        unlocks: 'Declara el municipio exacto de Cataluña donde nacieron Olegario Tort Oller y Rosa Pallás Portell y los 4 abuelos catalanes (Gen. 5), permitiendo seguir en el Arxiu Episcopal de Vic o el Registro Civil catalán.'
+      },
+      {
+        priority: 'Prioridad 4 · Nacimiento ca. sep. 1880 + boda en San Francisco (1944)',
+        branch: 'de Andrés López – Luque Cabello',
+        color: 'var(--c2)',
+        institution: 'Registro Civil de Albacete (1880) + Parroquia de San Francisco y San Eulogio / Registro Civil de Córdoba (1944)',
+        document: 'Partida literal de nacimiento de Moisés Andrés López (ca. sep. 1880, Albacete — sin "de", como en el BOE) y acta matrimonial Ortiz Juárez – de Andrés Luque (Parroquia de San Francisco, Córdoba, 1944)',
+        unlocks: 'Saca a la luz a los padres y 4 abuelos albaceteños de Moisés (Andrés y López) y el pueblo exacto y padres de Joaquina Luque Cabello.'
+      },
+      {
+        priority: 'Prioridad 5 · Año exacto 1930 + Archivo Municipal de Córdoba',
+        branch: 'Romero Moreno (Baena)',
+        color: 'var(--c3)',
+        institution: 'Registro Civil de Córdoba (1930) + Archivo Municipal de Córdoba → Parroquias / Registro Civil de Baena',
+        document: 'Certificado literal de nacimiento de Juan Romero Caballero (Córdoba, 1930) y expediente de funcionario municipal de Juan Romero Moreno',
+        unlocks: 'Saca a la luz la fecha de nacimiento exacta y los padres y abuelos de Juan Romero Moreno en Baena.'
+      },
+      {
+        priority: 'Prioridad 6 · Profundizar más allá de 1820',
+        branch: 'Caballero Pedraza (Villaviciosa de Córdoba)',
+        color: 'var(--c3)',
+        institution: 'Archivo General del Obispado de Córdoba (fondos de Villaviciosa de Córdoba y Espiel)',
+        document: 'Bautismo de María Concepción Pedraza Caballero (1849) y matrimonio de Ramón Pedraza Seco y María Jesús Caballero Nevado',
+        unlocks: 'Permite pasar de la Generación 6 (ya confirmada) a las Generaciones 7 y 8 (finales del siglo XVIII).'
+      }
+    ];
+
+    let state = {
+      view: 'tree',
+      selectedId: '1',
+      showProbable: true,
+    };
+
+    function initTheme() {
+      const hasHostVars = getComputedStyle(document.documentElement).getPropertyValue('--background').trim() !== '';
+      if (!hasHostVars) {
+        const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        document.body.classList.add(prefersDark ? 'standalone-dark' : 'standalone-light');
+      }
+      updateThemeBtn();
+    }
+
+    function toggleTheme() {
+      if (document.body.classList.contains('standalone-dark')) {
+        document.body.classList.remove('standalone-dark');
+        document.body.classList.add('standalone-light');
+      } else {
+        document.body.classList.remove('standalone-light');
+        document.body.classList.add('standalone-dark');
+      }
+      updateThemeBtn();
+    }
+
+    function updateThemeBtn() {
+      const btn = document.getElementById('theme-btn');
+      const isDark = document.body.classList.contains('standalone-dark');
+      btn.textContent = isDark ? 'Modo claro' : 'Modo oscuro';
+    }
+
+    function getPerson(id) {
+      return PEOPLE.find(p => p.id === id);
+    }
+
+    function updateKPIs() {
+      document.getElementById('kpi-verified').textContent = PEOPLE.filter(p => p.status === 'verified').length;
+      document.getElementById('kpi-family').textContent = PEOPLE.filter(p => p.status === 'family').length;
+      document.getElementById('kpi-probable').textContent = PEOPLE.filter(p => p.status === 'probable').length;
+    }
+
+    function setView(view) {
+      state.view = view;
+      const views = ['tree', 'branches', 'summary', 'archives'];
+      views.forEach(v => {
+        document.getElementById('tab-' + v).classList.toggle('active', v === view);
+        document.getElementById('panel-' + v).classList.toggle('hidden', v !== view);
+      });
+      const showDetailSidebar = (view === 'tree' || view === 'branches');
+      document.getElementById('detail-panel-desktop').classList.toggle('hidden', !showDetailSidebar);
+      document.getElementById('main-grid').classList.toggle('full-width', !showDetailSidebar);
+
+      if (view === 'branches') renderBranches();
+      if (view === 'summary') renderSummary();
+      if (view === 'archives') renderArchives();
+    }
+
+    function toggleProbable() {
+      state.showProbable = document.getElementById('toggle-probable').checked;
+      renderTree();
+      renderBranches();
+      renderSummary();
+      const sel = getPerson(state.selectedId);
+      if (sel && sel.status === 'probable' && !state.showProbable) {
+        selectPerson('1', false);
+      }
+    }
+
+    function selectPerson(id, openMobile = true) {
+      state.selectedId = id;
+      renderTree();
+      if (state.view === 'branches') renderBranches();
+      renderDetail(id);
+      if (openMobile && window.innerWidth < 1024) {
+        document.getElementById('mobile-modal').classList.add('open');
+      }
+    }
+
+    function closeMobileModal() {
+      document.getElementById('mobile-modal').classList.remove('open');
+    }
+
+    function matchesBranchFilter(person, filter) {
+      if (filter === 'all' || person.branch === 'root') return true;
+      if ((filter === 'ortiz-juarez' || filter === 'andres-cabello') && person.branch === 'paternal') return true;
+      if ((filter === 'romero-caballero' || filter === 'tort-pallas') && person.branch === 'maternal') return true;
+      return person.branch === filter;
+    }
+
+    function renderTree() {
+      const filter = document.getElementById('branch-filter').value;
+      const visible = PEOPLE.filter(p => {
+        if (!state.showProbable && p.status === 'probable') return false;
+        return matchesBranchFilter(p, filter);
+      });
+
+      const genLabels = {
+        1: 'Gen. 1 · Tú',
+        2: 'Gen. 2 · Padres',
+        3: 'Gen. 3 · Abuelos',
+        4: 'Gen. 4 · Bisabuelos',
+        5: 'Gen. 5 · Tatarabuelos',
+        6: 'Gen. 6 · Trastatarabuelos',
+        7: 'Tronco s. XIII–XVIII'
+      };
+
+      const maxGen = Math.max(...visible.map(p => p.gen));
+      const cols = [];
+      for (let g = 1; g <= maxGen; g++) {
+        const list = visible.filter(p => p.gen === g);
+        if (!list.length) continue;
+
+        const cardsHtml = list.map(p => {
+          const bMeta = BRANCH_META[p.branch] || BRANCH_META.root;
+          const sMeta = STATUS_META[p.status];
+          const isSelected = p.id === state.selectedId;
+          const isDashed = p.status === 'probable';
+
+          return `
+            <button onclick="selectPerson('${p.id}')" class="node-card ${isDashed ? 'dashed' : ''} ${isSelected ? 'selected' : ''}">
+              <div class="accent-bar" style="background:${bMeta.color};"></div>
+              <div class="node-top">
+                <span class="mono" style="color:var(--muted);">${p.kekule}</span>
+                <span class="legend-item" style="color:${sMeta.color}; font-weight:600;">
+                  <span class="dot" style="background:${sMeta.color};"></span>${sMeta.short}
+                </span>
+              </div>
+              <div class="node-name">${p.name}</div>
+              <div class="node-rel">${p.relation}</div>
+              <div class="node-meta">
+                <span>${p.dates}</span>
+                <span class="node-place">${p.place}</span>
+              </div>
+            </button>
+          `;
+        }).join('');
+
+        cols.push(`
+          <div class="gen-col">
+            <div class="gen-header">
+              <span>${genLabels[g] || ('Gen. ' + g)}</span>
+              <span class="mono" style="opacity:0.75;">${list.length}</span>
+            </div>
+            ${cardsHtml}
+          </div>
+        `);
+      }
+
+      document.getElementById('tree-container').innerHTML = `<div class="tree-cols">${cols.join('')}</div>`;
+    }
+
+    function renderBranches() {
+      const groups = [
+        {
+          key: 'ortiz-juarez',
+          title: 'Rama Paterna 1: Ortiz – Juárez',
+          subtitle: 'Córdoba capital y Estepa (Sevilla)',
+          summary: 'Dos académicos numerarios de la Real Academia de Córdoba confirmados: tu abuelo José María Ortiz Juárez (1915–2001, casado en San Francisco en 1944) y tu bisabuelo Dionisio Ortiz Rivas (1885–1962). Los nombres de los hermanos Ortiz Juárez (José María, Rafael, Aurora y María Asunción) coinciden exactamente con el cuadro familiar de los mayorazgos Juárez de Figueroa de Estepa (Archivo Hispalense, 1955).'
+        },
+        {
+          key: 'andres-cabello',
+          title: 'Rama Paterna 2: de Andrés – Luque Cabello',
+          subtitle: 'Albacete y Córdoba',
+          summary: '100 % confirmado: Moisés (de) Andrés López fue Profesor adjunto y Secretario de la Escuela del Magisterio de Córdoba (jubilado el 25/09/1950 según el BOE, n. ca. sep. 1880 en Albacete) y su esposa se llamaba Joaquina Luque Cabello. Su hija María Dolores casó en San Francisco (Córdoba) en 1944.'
+        },
+        {
+          key: 'romero-caballero',
+          title: 'Rama Materna 1: Romero – Caballero',
+          subtitle: 'Baena y Villaviciosa de Córdoba',
+          summary: 'La rama más profunda ya confirmada con certeza absoluta: por Eloísa Caballero Pedraza llegamos a la Gen. 6 en Villaviciosa de Córdoba (Eustoquio Caballero Sánchez, M.ª Concepción Pedraza Caballero, Ramón Pedraza Seco y M.ª Jesús Caballero Nevado). Confirmado que Juan Romero Moreno trabajó en el Ayuntamiento de Córdoba (1919–1934) y que su hijo Juan Romero Caballero vivió 1930–2009.'
+        },
+        {
+          key: 'tort-pallas',
+          title: 'Rama Materna 2: Tort – Pallás',
+          subtitle: 'Cataluña central (Manlleu / Bages / Barcelona) → Córdoba',
+          summary: '100 % confirmado: Olegario Tort Oller fue agente comercial en Córdoba (Tesorero del COACO en 1942). Su hija Rosa Tort Pallás vivió 1933–2025. En archivos catalanes aparecen otros Tort Oller contemporáneos en Avinyó (junto a Osona/Manlleu) y Barcelona capital.'
+        }
+      ];
+
+      document.getElementById('branches-container').innerHTML = groups.map(g => {
+        const meta = BRANCH_META[g.key];
+        const members = PEOPLE.filter(p => p.branch === g.key && (state.showProbable || p.status !== 'probable'));
+        const listHtml = members.map(p => {
+          const sMeta = STATUS_META[p.status];
+          return `
+            <button onclick="selectPerson('${p.id}')" class="branch-member-btn">
+              <div style="min-width:0;">
+                <div style="font-size:13px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${p.name}</div>
+                <div style="font-size:12px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Gen. ${p.gen} · ${p.place}</div>
+              </div>
+              <span class="dot" style="background:${sMeta.color};" title="${sMeta.label}"></span>
+            </button>
+          `;
+        }).join('');
+
+        return `
+          <div class="card branch-card">
+            <div class="branch-top-bar" style="background:${meta.color};"></div>
+            <div>
+              <h3 style="margin:0; font-size:15px; font-weight:700;">${g.title}</h3>
+              <div style="font-size:12px; color:var(--muted); margin-top:2px;">${g.subtitle}</div>
+            </div>
+            <p class="body-text">${g.summary}</p>
+            <div style="display:flex; flex-direction:column; gap:6px; margin-top:4px;">${listHtml}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderSummary() {
+      const visible = PEOPLE.filter(p => state.showProbable || p.status !== 'probable');
+      document.getElementById('summary-container').innerHTML = visible.map(p => {
+        const bMeta = BRANCH_META[p.branch] || BRANCH_META.root;
+        const sMeta = STATUS_META[p.status];
+        const srcList = (p.sources || []).map(s => typeof s === 'string' ? s : s.label).join(' · ');
+        return `
+          <article class="summary-item">
+            <div class="accent-bar" style="background:${bMeta.color};"></div>
+            <div class="roadmap-head">
+              <span class="mono" style="font-size:12px; color:var(--muted);">${p.kekule} · Gen. ${p.gen}</span>
+              <span class="legend-item" style="font-size:12px; font-weight:600; color:${sMeta.color};">
+                <span class="dot" style="background:${sMeta.color};"></span>${sMeta.label}
+              </span>
+            </div>
+            <h3 style="margin:0; font-size:15px; font-weight:700;">${p.name}</h3>
+            <div style="font-size:12px; color:var(--muted); margin:2px 0 8px;">${p.relation} · <strong>${p.dates}</strong> · ${p.place}</div>
+            <p class="body-text">${p.bio}</p>
+            ${p.siblings && p.siblings.length ? `<p style="font-size:12px; color:var(--muted); margin:8px 0 0;"><strong>Hermanos / familia:</strong> ${p.siblings.join(' ')}</p>` : ''}
+            <p style="font-size:12px; color:var(--muted); margin:8px 0 0;"><strong>Fuentes:</strong> ${srcList}</p>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function renderArchives() {
+      document.getElementById('archives-container').innerHTML = ARCHIVES_ROADMAP.map((item, idx) => `
+        <div class="roadmap-item">
+          <div class="accent-bar" style="background:${item.color};"></div>
+          <div class="roadmap-head">
+            <span style="font-size:12px; font-weight:700; color:var(--primary);">${item.priority}</span>
+            <span class="badge">${item.branch}</span>
+          </div>
+          <div style="font-size:14px; font-weight:700; margin-bottom:4px;">${idx + 1}. ${item.document}</div>
+          <div style="font-size:12px; color:var(--muted); margin-bottom:3px;"><strong style="color:var(--fg);">Dónde pedirlo:</strong> ${item.institution}</div>
+          <div style="font-size:12px; color:var(--muted);"><strong style="color:var(--fg);">Qué desbloquea:</strong> ${item.unlocks}</div>
+        </div>
+      `).join('');
+    }
+
+    function renderDetail(id) {
+      const p = getPerson(id);
+      if (!p) return;
+      const bMeta = BRANCH_META[p.branch] || BRANCH_META.root;
+      const sMeta = STATUS_META[p.status];
+
+      const parentButtons = (p.parents || [])
+        .map(pid => getPerson(pid))
+        .filter(Boolean)
+        .filter(par => state.showProbable || par.status !== 'probable')
+        .map(par => `
+          <button onclick="selectPerson('${par.id}', false)" class="parent-btn">
+            <span style="font-weight:600;">${par.name}</span>
+            <span style="color:var(--muted); flex-shrink:0;">Ver →</span>
+          </button>
+        `).join('');
+
+      const siblingsHtml = p.siblings && p.siblings.length ? `
+        <div>
+          <div class="section-label">Hermanos / Familia colateral documentada</div>
+          <ul class="list">${p.siblings.map(s => `<li>${s}</li>`).join('')}</ul>
+        </div>
+      ` : '';
+
+      const sourcesHtml = (p.sources || []).map(src => {
+        if (typeof src === 'string') return `<li>${src}</li>`;
+        return `<li><a href="${src.url}" target="_blank" rel="noopener noreferrer">${src.label}</a></li>`;
+      }).join('');
+
+      const html = `
+        <div class="detail-box">
+          <div>
+            <div class="badges" style="margin-bottom:8px;">
+              <span class="badge mono">${p.kekule} · Gen. ${p.gen}</span>
+              <span class="badge" style="background:var(--surface-alt); color:${sMeta.color};">
+                <span class="dot" style="background:${sMeta.color};"></span>${sMeta.label}
+              </span>
+            </div>
+            <h2 style="margin:0; font-size:18px; line-height:1.25; font-weight:700;">${p.name}</h2>
+            <div style="font-size:12px; color:var(--muted); margin-top:3px;">${p.relation} · ${bMeta.label}</div>
+          </div>
+
+          <div class="detail-grid">
+            <div class="info-tile">
+              <div style="font-size:12px; color:var(--muted);">Fechas / Época</div>
+              <div style="font-size:12px; font-weight:600; margin-top:2px;">${p.dates}</div>
+            </div>
+            <div class="info-tile">
+              <div style="font-size:12px; color:var(--muted);">Lugar</div>
+              <div style="font-size:12px; font-weight:600; margin-top:2px;">${p.place}</div>
+            </div>
+          </div>
+
+          <div>
+            <div class="section-label">Reseña Biográfica y Hallazgos</div>
+            <p class="body-text">${p.bio}</p>
+          </div>
+
+          ${siblingsHtml}
+
+          ${parentButtons ? `
+            <div>
+              <div class="section-label">Padres en el árbol</div>
+              <div style="display:flex; flex-direction:column; gap:6px;">${parentButtons}</div>
+            </div>
+          ` : ''}
+
+          <div>
+            <div class="section-label">Fuentes consultadas</div>
+            <ul class="list">${sourcesHtml}</ul>
+          </div>
+
+          <div class="next-step-box">
+            <div class="section-label" style="color:var(--primary);">Siguiente paso documental</div>
+            <p class="body-text" style="font-size:12px;">${p.nextStep}</p>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('detail-content-desktop').innerHTML = html;
+      document.getElementById('detail-content-mobile').innerHTML = html;
+    }
+
+    initTheme();
+    updateKPIs();
+    setView('tree');
+    renderTree();
+    renderBranches();
+    renderSummary();
+    renderArchives();
+    renderDetail('1');
+  </script>
+</body>
+</html>
